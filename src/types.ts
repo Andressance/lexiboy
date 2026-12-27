@@ -1,12 +1,19 @@
 export type LangCode = 'eng' | 'jpn' | 'fra' | 'deu' | 'spa' | 'por' | 'ita';
 
 export type ProviderId = 'offline' | 'browser' | 'ollama';
-export type SourceId = 'gba' | 'minijuego' | 'manual';
+export type SourceId = 'gba' | 'snes' | 'minijuego' | 'minijuego-snes' | 'manual';
 
 export interface Keyword {
   term: string;
   meaning: string;
   note?: string;
+}
+
+/** One word of the sentence, with reading (romaji for Japanese) and meaning. */
+export interface WordInfo {
+  term: string;
+  reading?: string;
+  meaning?: string;
 }
 
 export interface LessonLine {
@@ -21,6 +28,8 @@ export interface LessonLine {
   source: SourceId;
   createdAt: number;
   warnings?: string[];
+  /** Word-by-word analysis. */
+  words?: WordInfo[];
 }
 
 export interface Card {
@@ -50,6 +59,7 @@ export interface Settings {
   ocrBottomOnly: boolean;
   autoTranslate: boolean;
   soundOn: boolean;
+  onboarded?: boolean;
 }
 
 export interface SaveStateMeta {

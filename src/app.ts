@@ -11,7 +11,7 @@ import { normalizeText } from './lib/lang';
 import { cardId, makeCard } from './lib/srs';
 import { h } from './lib/dom';
 
-export type TabId = 'emulador' | 'minijuego' | 'historial' | 'vocabulario' | 'quiz' | 'ajustes';
+export type TabId = 'inicio' | 'emulador' | 'snes' | 'minijuego' | 'snesjuego' | 'historial' | 'vocabulario' | 'quiz' | 'ajustes';
 
 export interface AddLessonResult {
   isNew: boolean;
