@@ -84,23 +84,88 @@ export interface QuizQuestion {
   card: Card;
   options: string[];
   answer: string;
+  /** Explicación breve que se muestra al fallar. */
+  explanation: string;
 }
 
-export function buildQuiz(cards: Card[], count = 10, rng: () => number = Math.random): QuizQuestion[] {
+export interface QuizOptions {
+  /** Tarjeta que no debe abrir la ronda (la última de la ronda anterior). */
+  avoidFirstId?: string;
+  now?: number;
+}
+
+/** Baraja (Fisher-Yates) usando el generador indicado. */
+function shuffle<T>(list: T[], rng: () => number): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.max(0, Math.min(i, Math.floor(rng() * (i + 1))));
+    const t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
+}
+
+/**
+ * Elige las preguntas dando prioridad a lo que más urge repasar: tarjetas que
+ * ya tocan, falladas antes o todavía frágiles. No repite palabra en preguntas
+ * seguidas, prefiere respuestas falsas del mismo idioma y explica el fallo.
+ */
+export function buildQuiz(cards: Card[], count = 10, rng: () => number = Math.random, opts: QuizOptions = {}): QuizQuestion[] {
+  const now = opts.now ?? Date.now();
   const pool = cards.filter((c) => c.reps > 0 || c.lapses > 0);
   const source = pool.length >= 4 ? pool : cards;
   if (source.length < 2) return [];
 
-  const shuffled = [...source].sort(() => rng() - 0.5);
-  const picked = shuffled.slice(0, Math.min(count, shuffled.length));
+  const priority = (c: Card): number => {
+    let p = 0;
+    if (c.due <= now) p += 4;
+    if (c.lapses > 0) p += 3;
+    if (c.ease < 2.4) p += 1;
+    if (c.reps <= 1) p += 2;
+    return p;
+  };
+  const ranked = shuffle(source, rng)
+    .map((c, i) => ({ c, i, p: priority(c) }))
+    .sort((a, b) => b.p - a.p || a.i - b.i)
+    .map((x) => x.c);
+
+  const picked: Card[] = [];
+  const seenTerms = new Set<string>();
+  for (const c of ranked) {
+    if (picked.length >= count) break;
+    const termKey = c.term.trim().toLowerCase();
+    if (seenTerms.has(termKey)) continue;
+    if (picked.length === 0 && opts.avoidFirstId && c.id === opts.avoidFirstId) continue;
+    seenTerms.add(termKey);
+    picked.push(c);
+  }
 
   return picked.map((card) => {
-    const distractors = source
-      .filter((c) => c.id !== card.id && c.meaning !== card.meaning)
-      .sort(() => rng() - 0.5)
-      .slice(0, 3)
-      .map((c) => c.meaning);
-    const options = [card.meaning, ...distractors].sort(() => rng() - 0.5);
-    return { card, options, answer: card.meaning };
+    const norm = (s: string) => s.trim().toLowerCase();
+    const answerKey = norm(card.meaning);
+    const sameLang = shuffle(
+      source.filter((c) => c.id !== card.id && c.lang === card.lang && norm(c.meaning) !== answerKey),
+      rng,
+    );
+    const otherLang = shuffle(
+      source.filter((c) => c.id !== card.id && c.lang !== card.lang && norm(c.meaning) !== answerKey),
+      rng,
+    );
+    const wrong: string[] = [];
+    for (const c of [...sameLang, ...otherLang]) {
+      const m = c.meaning.trim();
+      if (!m || wrong.some((w) => norm(w) === norm(m))) continue;
+      wrong.push(m);
+      if (wrong.length === 3) break;
+    }
+    const options = shuffle([card.meaning, ...wrong], rng);
+    const note = card.note ? ` ${card.note.trim()}` : '';
+    return {
+      card,
+      options,
+      answer: card.meaning,
+      explanation: `«${card.term}» significa «${card.meaning}».${note}`,
+    };
   });
 }

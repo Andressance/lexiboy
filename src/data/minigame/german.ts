@@ -121,8 +121,8 @@ export const german: MiniGameLang = {
       scene: 'sea',
       line: {
         ...LEO,
-        text: 'Hallo, mein Freund! Ich heiße Leo. Ich bin der Wärter des Leuchtturms.',
-        es: '¡Hola, amigo! Me llamo Leo. Soy el guardián del faro.',
+        text: 'Hallo! Mein Freund, ich heiße Leo. Ich bin der Wärter des Leuchtturms.',
+        es: '¡Amigo! Me llamo Leo. Soy el guardián del faro.',
         explanation:
           '«Ich heiße…» = me llamo…. «Ich bin» = soy o estoy. «Mein Freund» = amigo mío. «Des Leuchtturms» = del faro (genitivo, equivale a «de + el»).',
         keywords: [

@@ -15,6 +15,8 @@ export function createVocabView(ctx: AppContext): ViewModule {
   let revealed = false;
   let sessionDone = 0;
   let sessionAgain = 0;
+  let streak = 0;
+  let bestStreak = 0;
   let sessionStartedAt = 0;
   let sessionActive = false;
 
@@ -44,6 +46,8 @@ export function createVocabView(ctx: AppContext): ViewModule {
     queue = queue.slice(0, 40);
     sessionDone = 0;
     sessionAgain = 0;
+    streak = 0;
+    bestStreak = 0;
     sessionStartedAt = Date.now();
     sessionActive = true;
     pickNext();
@@ -57,7 +61,14 @@ export function createVocabView(ctx: AppContext): ViewModule {
     sessionDone += 1;
     if (g === 0) {
       sessionAgain += 1;
-      queue.push(updated);
+      // Vuelve al final de la cola, pero no se repite de inmediato si quedan más tarjetas.
+      if (queue.length > 0 && queue[queue.length - 1].id !== updated.id) queue.push(updated);
+    }
+    if (g >= 2) {
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
+    } else {
+      streak = 0;
     }
     pickNext();
     render();
@@ -78,11 +89,22 @@ export function createVocabView(ctx: AppContext): ViewModule {
     if (sessionActive && current) {
       const lang = LANGS[current.lang];
       const previews = previewIntervals(current);
+      const remaining = queue.length + 1;
+      const total = sessionDone + remaining;
       box.append(
         h('div', { class: 'panel-head' },
           h('h2', null, 'Repaso espaciado'),
-          h('span', { class: 'pill' }, `Pendientes en esta sesión: ${queue.length + 1}`),
+          h('span', { class: 'pill' }, `${sessionDone + 1} / ${total}`),
+          h('span', { class: `pill ${streak >= 2 ? 'pill-streak' : ''}` }, `Racha: ${streak}`),
         ),
+        h('span', {
+          class: 'progress',
+          role: 'progressbar',
+          'aria-label': 'Progreso del repaso',
+          'aria-valuemin': '0',
+          'aria-valuemax': String(total),
+          'aria-valuenow': String(sessionDone),
+        }, h('span', { class: 'progress-bar', style: `--progress:${total ? sessionDone / total : 0}` })),
         h('div', { class: 'flashcard' },
           h('div', { class: 'flashcard-top' },
             h('span', { class: 'pill pill-lang' }, `${lang.code.slice(0, 2).toUpperCase()}  ${lang.name}`),
@@ -122,8 +144,13 @@ export function createVocabView(ctx: AppContext): ViewModule {
     if (sessionDone > 0) {
       box.append(
         h('div', { class: 'panel-head' }, h('h2', null, 'Sesión terminada'), h('span', { class: 'pill pill-ok' }, 'Completada')),
-        h('p', null, `Has repasado ${sessionDone} ${sessionDone === 1 ? 'tarjeta' : 'tarjetas'}${sessionAgain ? ` (${sessionAgain} para repetir pronto)` : ''}.`),
+        h('p', null, `Has repasado ${sessionDone} ${sessionDone === 1 ? 'tarjeta' : 'tarjetas'}. Mejor racha: ${bestStreak} ${bestStreak === 1 ? 'acierto' : 'aciertos'}.`),
       );
+      if (sessionAgain) {
+        box.append(
+          h('p', { class: 'muted small' }, `${sessionAgain} ${sessionAgain === 1 ? 'tarjeta marcada como «Otra vez» vuelve' : 'tarjetas marcadas como «Otra vez» vuelven'} a estar disponibles en 10 minutos: aparecerán en el próximo repaso para que las fijes.`),
+        );
+      }
     } else {
       box.append(
         h('div', { class: 'panel-head' }, h('h2', null, 'Repaso espaciado'), h('span', { class: 'pill' }, `${due.length} para hoy`)),

@@ -38,7 +38,7 @@ export function createSettingsView(ctx: AppContext): ViewModule {
     browserStatus.className = `status-box status-${kind}`;
     browserStatus.append(h('span', null, msg));
     if (typeof pct === 'number') {
-      browserStatus.append(h('span', { class: 'progress' }, h('span', { class: 'progress-bar', style: `width:${Math.max(0, Math.min(100, pct))}%` })));
+      browserStatus.append(h('span', { class: 'progress' }, h('span', { class: 'progress-bar', style: `--progress:${Math.max(0, Math.min(100, pct)) / 100}` })));
     }
   }
 

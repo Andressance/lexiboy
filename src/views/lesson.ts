@@ -214,7 +214,7 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
         busy.append(h('span', null, msg ?? 'Trabajando…'));
         if (typeof pct === 'number') {
           busy.append(
-            h('span', { class: 'progress' }, h('span', { class: 'progress-bar', style: `width:${Math.max(0, Math.min(100, pct))}%` })),
+            h('span', { class: 'progress' }, h('span', { class: 'progress-bar', style: `--progress:${Math.max(0, Math.min(100, pct)) / 100}` })),
           );
         }
       }

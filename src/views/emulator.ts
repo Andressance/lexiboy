@@ -59,7 +59,7 @@ export function createEmulatorView(ctx: AppContext): ViewModule {
         emu.pause();
         refreshControls();
         try {
-          return await captureText(src, o);
+          return await captureText(src, { ...o, nativeSize: { w: 240, h: 160 } });
         } finally {
           if (was) emu.start();
           refreshControls();

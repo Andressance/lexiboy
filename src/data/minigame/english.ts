@@ -119,8 +119,8 @@ export const english: MiniGameLang = {
       scene: 'sea',
       line: {
         ...LEO,
-        text: 'Hello, friend! My name is Leo. I am the keeper of the lighthouse.',
-        es: '¡Hola, amigo! Me llamo Leo. Soy el guardián del faro.',
+        text: 'Friend! My name is Leo. I am the keeper of the lighthouse.',
+        es: '¡Amigo! Me llamo Leo. Soy el guardián del faro.',
         explanation:
           'Para presentarte: «My name is…» = me llamo… o mi nombre es…. «I am» significa soy o estoy; aquí es soy. «The keeper of the lighthouse» usa «of» para decir «el guardián del faro».',
         keywords: [

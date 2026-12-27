@@ -660,6 +660,12 @@ main {
   color: var(--warn-ink);
 }
 
+.pill-streak {
+  border-color: color-mix(in oklab, var(--lb-mostaza) 55%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+
 .pill-quality.pill-exact {
   border-color: color-mix(in oklab, var(--lb-menta) 34%, transparent);
   background: var(--ok-soft);

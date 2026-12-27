@@ -121,8 +121,8 @@ export const french: MiniGameLang = {
       scene: 'sea',
       line: {
         ...LEO,
-        text: "Bonjour, mon ami ! Je m'appelle Léo. Je suis le gardien du phare.",
-        es: '¡Hola, amigo! Me llamo Leo. Soy el guardián del faro.',
+        text: "Bonjour ! Mon ami, je m'appelle Léo. Je suis le gardien du phare.",
+        es: '¡Amigo! Me llamo Leo. Soy el guardián del faro.',
         explanation:
           '«Je m\'appelle…» = me llamo…. «Je suis» = soy o estoy. «Mon ami» = amigo mío. «Le gardien du phare» = el guardián del faro («du» = de + le).',
         keywords: [

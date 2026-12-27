@@ -307,10 +307,10 @@
 
 .led {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 11px;
+  height: 7px;
   background: var(--lb-coral);
+  clip-path: polygon(2px 0, 100% 0, 100% calc(100% - 2px), calc(100% - 2px) 100%, 0 100%, 0 2px);
 }
 
 .led-snes {
@@ -398,6 +398,11 @@
 .overlay-card .btn-primary:hover:not(:disabled) {
   background: color-mix(in oklab, var(--lb-coral) 85%, var(--lb-tinta));
   border-color: color-mix(in oklab, var(--lb-coral) 85%, var(--lb-tinta));
+}
+
+.overlay-card .btn-primary:focus-visible {
+  outline: 2px solid var(--lb-papel);
+  outline-offset: 2px;
 }
 
 .gba-frame-bottom {
@@ -1014,10 +1019,13 @@
 
 .progress-bar {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: inherit;
   background: var(--accent);
-  transition: width 0.2s var(--ease);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  transition: transform 0.2s var(--ease);
 }
 
 .spinner {
@@ -1359,6 +1367,53 @@
 
 .quiz-feedback.bad {
   color: var(--danger);
+}
+
+.quiz-feedback-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.quiz-feedback-box.ok {
+  border-color: color-mix(in oklab, var(--lb-menta) 34%, transparent);
+  background: var(--ok-soft);
+}
+
+.quiz-feedback-box.bad {
+  border-color: color-mix(in oklab, var(--lb-coral) 34%, transparent);
+  background: var(--danger-soft);
+}
+
+.quiz-explain {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.quiz-missed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.quiz-missed-row {
+  margin: 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.quiz-missed-row span {
+  color: var(--text-soft);
 }
 
 /* ---------- Ajustes ---------- */
@@ -1799,7 +1854,7 @@
   .gba-frame,
   .snes-frame {
     padding: 10px;
-    border-radius: 20px;
+    border-radius: var(--r-lg);
   }
 
   .overlay-card {

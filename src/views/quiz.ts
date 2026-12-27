@@ -10,19 +10,26 @@ export function createQuizView(ctx: AppContext): ViewModule {
   let questions: QuizQuestion[] = [];
   let index = 0;
   let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let missed: QuizQuestion[] = [];
+  let lastCardId: string | null = null;
   let chosen: string | null = null;
   let answered = false;
   let finished = false;
   let started = false;
 
   function start(): void {
-    questions = buildQuiz(ctx.cards, 10);
+    questions = buildQuiz(ctx.cards, 10, Math.random, { avoidFirstId: lastCardId ?? undefined });
     if (questions.length < 2) {
       ctx.toast('Necesitas al menos 2 tarjetas en vocabulario para hacer el quiz.', 'warn');
       return;
     }
     index = 0;
     score = 0;
+    streak = 0;
+    bestStreak = 0;
+    missed = [];
     chosen = null;
     answered = false;
     finished = false;
@@ -36,13 +43,16 @@ export function createQuizView(ctx: AppContext): ViewModule {
     answered = true;
     const q = questions[index];
     const ok = opt === q.answer;
+    const card = ctx.cards.find((c) => c.id === q.card.id);
     if (ok) {
       score += 1;
+      streak += 1;
+      if (streak > bestStreak) bestStreak = streak;
       // Refuerzo positivo suave: cuenta como un repaso "bien".
-      const card = ctx.cards.find((c) => c.id === q.card.id);
       if (card) ctx.updateCard(reviewCard(card, 2));
     } else {
-      const card = ctx.cards.find((c) => c.id === q.card.id);
+      streak = 0;
+      if (!missed.some((m) => m.card.id === q.card.id)) missed.push(q);
       if (card) ctx.updateCard(reviewCard(card, 0));
     }
     render();
@@ -50,6 +60,7 @@ export function createQuizView(ctx: AppContext): ViewModule {
 
   function next(): void {
     if (!answered) return;
+    lastCardId = questions[index].card.id;
     if (index + 1 >= questions.length) {
       finished = true;
     } else {
@@ -74,6 +85,22 @@ export function createQuizView(ctx: AppContext): ViewModule {
           h('span', { class: 'quiz-big' }, `${score} / ${questions.length}`),
           h('h2', { class: 'center' }, pct >= 70 ? '¡Buen resultado!' : 'Sigue practicando'),
           h('p', { class: 'muted center' }, msg),
+          h('p', { class: 'muted small center' }, `Mejor racha: ${bestStreak} ${bestStreak === 1 ? 'acierto seguido' : 'aciertos seguidos'}.`),
+        );
+        if (missed.length) {
+          panel.append(
+            h('div', { class: 'quiz-missed' },
+              h('span', { class: 'lesson-label' }, `Para repasar (${missed.length})`),
+              ...missed.map((q) =>
+                h('p', { class: 'quiz-missed-row' },
+                  h('strong', { lang: q.card.lang }, q.card.term),
+                  h('span', null, ` — ${q.card.meaning}`),
+                ),
+              ),
+            ),
+          );
+        }
+        panel.append(
           h('div', { class: 'row wrap center' },
             h('button', { class: 'btn btn-primary', onclick: () => start() }, 'Hacer otro quiz'),
             h('button', { class: 'btn', onclick: () => ctx.navigate('vocabulario') }, 'Ir a vocabulario'),
@@ -83,7 +110,7 @@ export function createQuizView(ctx: AppContext): ViewModule {
         panel.append(
           h('h2', null, 'Quiz de vocabulario'),
           h('p', { class: 'muted' }, `Elige el significado correcto de cada palabra. Hay ${total} ${total === 1 ? 'tarjeta' : 'tarjetas'} en tu vocabulario (${seen} ya repasadas).`),
-          h('p', { class: 'muted small' }, 'Las preguntas salen de las palabras que has visto en el emulador o en el mini juego. Si aciertas, la tarjeta se refuerza; si fallas, vuelve antes al repaso.'),
+          h('p', { class: 'muted small' }, 'Las preguntas dan prioridad a las tarjetas que toca repasar y a las que has fallado. Si aciertas, la tarjeta se refuerza; si fallas, verás la explicación y volverá antes al repaso.'),
           h('div', { class: 'row wrap' },
             h('button', { class: 'btn btn-primary btn-big', disabled: total < 2, onclick: () => start() }, total < 2 ? 'Necesitas 2 tarjetas o más' : 'Empezar quiz'),
           ),
@@ -96,13 +123,24 @@ export function createQuizView(ctx: AppContext): ViewModule {
     const q = questions[index];
     const lang = LANGS[q.card.lang];
     const card: Card = q.card;
+    const ok = chosen === q.answer;
+    const done = index + (answered ? 1 : 0);
     const panel = h('div', { class: 'panel quiz-panel' });
     panel.append(
       h('div', { class: 'panel-head' },
         h('h2', null, 'Quiz de vocabulario'),
         h('span', { class: 'pill' }, `Pregunta ${index + 1} / ${questions.length}`),
         h('span', { class: 'pill pill-ok' }, `Aciertos: ${score}`),
+        h('span', { class: `pill ${streak >= 2 ? 'pill-streak' : ''}` }, `Racha: ${streak}`),
       ),
+      h('span', {
+        class: 'progress',
+        role: 'progressbar',
+        'aria-label': 'Progreso del quiz',
+        'aria-valuemin': '0',
+        'aria-valuemax': String(questions.length),
+        'aria-valuenow': String(done),
+      }, h('span', { class: 'progress-bar', style: `--progress:${done / questions.length}` })),
       h('div', { class: 'quiz-question' },
         h('span', { class: 'pill pill-lang' }, `${lang.code.slice(0, 2).toUpperCase()}  ${lang.name}`),
         h('p', { class: 'quiz-term', lang: card.lang }, card.term),
@@ -121,8 +159,14 @@ export function createQuizView(ctx: AppContext): ViewModule {
       ),
     );
     if (answered) {
+      const feedback = h('div', { class: `quiz-feedback-box ${ok ? 'ok' : 'bad'}`, role: 'status' },
+        h('p', { class: `quiz-feedback ${ok ? 'ok' : 'bad'}` },
+          ok ? (streak >= 2 ? `¡Correcto! Racha de ${streak}.` : '¡Correcto!') : `Casi. La respuesta correcta es «${q.answer}».`,
+        ),
+      );
+      if (!ok) feedback.append(h('p', { class: 'quiz-explain' }, q.explanation));
       panel.append(
-        h('p', { class: `quiz-feedback ${chosen === q.answer ? 'ok' : 'bad'}` }, chosen === q.answer ? 'Correcto.' : `Casi. La respuesta correcta es «${q.answer}».`),
+        feedback,
         h('div', { class: 'row center' },
           h('button', { class: 'btn btn-primary', onclick: () => next() }, index + 1 >= questions.length ? 'Ver resultado' : 'Siguiente pregunta (Enter)'),
         ),

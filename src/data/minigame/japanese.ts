@@ -12,8 +12,8 @@ export const japanese: MiniGameLang = {
       scene: 'inn',
       line: {
         ...MARTA,
-        text: 'ようこそ、旅人さん！夜は寒いですよ。',
-        es: '¡Bienvenido, viajero! La noche es fría.',
+        text: 'ようこそ！旅人さん。夜は寒いですよ。',
+        es: '¡Bienvenido seas, viajero! La noche es fría.',
         explanation:
           '«ようこそ» = bienvenido. «旅人» (tabibito) = viajero; «さん» es un sufijo de cortesía. La partícula «は» (se lee wa) marca el tema: «夜は» = en cuanto a la noche. «寒い» = frío, y «です» da cortesía a la frase.',
         keywords: [
@@ -121,8 +121,8 @@ export const japanese: MiniGameLang = {
       scene: 'sea',
       line: {
         ...LEO,
-        text: 'こんにちは、友達！私の名前はレオです。灯台の守り人です。',
-        es: '¡Hola, amigo! Me llamo Leo. Soy el guardián del faro.',
+        text: 'こんにちは。友達！私の名前はレオです。灯台の守り人です。',
+        es: '¡Amigo! Me llamo Leo. Soy el guardián del faro.',
         explanation:
           '«こんにちは» = hola (de día). «友達» = amigo. «私の名前は…» = mi nombre es… o me llamo…. «です» = es, soy, con cortesía.',
         keywords: [

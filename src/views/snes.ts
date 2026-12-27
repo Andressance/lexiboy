@@ -41,7 +41,7 @@ export function createSnesView(ctx: AppContext): ViewModule {
       async capture(o) {
         const canvas = (await snes.captureCanvas()) ?? snes.getCanvas();
         if (!canvas) return null;
-        return captureText(canvas, o);
+        return captureText(canvas, { ...o, nativeSize: { w: 256, h: 224 } });
       },
     },
     {
