@@ -7,9 +7,9 @@
     <meta name="theme-color" content="#1A171F" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="LexiBoy: emulador de Game Boy Advance y Super Nintendo en el navegador que traduce los diálogos del juego, los explica palabra por palabra y los convierte en tarjetas de vocabulario y quiz."
+      content="LexiBoy: emuladores de GBA, SNES, NES, Game Boy, Mega Drive, Master System, Game Gear, Nintendo 64, Nintendo DS y PlayStation 1 en el navegador. Traduce los diálogos del juego, los explica palabra por palabra y los convierte en tarjetas de vocabulario y quiz."
     />
-    <title>LexiBoy · Aprende idiomas jugando en GBA y SNES</title>
+    <title>LexiBoy · Aprende idiomas jugando en 9 consolas retro</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,6 +44,13 @@
         <section class="view" id="view-inicio" data-view="inicio" aria-label="Inicio"></section>
         <section class="view" id="view-emulador" data-view="emulador" aria-label="Emulador de Game Boy Advance" hidden></section>
         <section class="view" id="view-snes" data-view="snes" aria-label="Emulador de Super Nintendo" hidden></section>
+        <section class="view" id="view-nes" data-view="nes" aria-label="Emulador de NES" hidden></section>
+        <section class="view" id="view-gb" data-view="gb" aria-label="Emulador de Game Boy y Game Boy Color" hidden></section>
+        <section class="view" id="view-md" data-view="md" aria-label="Emulador de Sega Mega Drive y Genesis" hidden></section>
+        <section class="view" id="view-smsgg" data-view="smsgg" aria-label="Emulador de Sega Master System y Game Gear" hidden></section>
+        <section class="view" id="view-n64" data-view="n64" aria-label="Emulador de Nintendo 64" hidden></section>
+        <section class="view" id="view-nds" data-view="nds" aria-label="Emulador de Nintendo DS" hidden></section>
+        <section class="view" id="view-ps1" data-view="ps1" aria-label="Emulador de PlayStation 1" hidden></section>
         <section class="view" id="view-minijuego" data-view="minijuego" aria-label="Cuento de Game Boy Advance" hidden></section>
         <section class="view" id="view-snesjuego" data-view="snesjuego" aria-label="Cuento de Super Nintendo" hidden></section>
         <section class="view" id="view-historial" data-view="historial" aria-label="Historial" hidden></section>
@@ -54,14 +61,16 @@
 
       <footer class="foot">
         <p>
-          <strong>LexiBoy no incluye ni distribuye ROMs, BIOS ni juegos de Nintendo.</strong>
-          Cada persona carga su propia copia legal en formato <code>.gba</code> (Game Boy Advance) o
-          <code>.sfc</code> / <code>.smc</code> (Super Nintendo). Todo se procesa en tu navegador:
-          los archivos no se suben a ningún servidor.
+          <strong>LexiBoy no incluye ni distribuye ROMs, BIOS ni juegos de Nintendo, Sega ni Sony.</strong>
+          Cada persona carga su propia copia legal: <code>.gba</code>, <code>.sfc</code> / <code>.smc</code>,
+          <code>.nes</code>, <code>.gb</code> / <code>.gbc</code>, <code>.md</code> / <code>.gen</code> / <code>.bin</code>,
+          <code>.sms</code> / <code>.gg</code>, <code>.z64</code> / <code>.n64</code> / <code>.v64</code>, <code>.nds</code> o
+          <code>.bin</code> / <code>.chd</code> / <code>.iso</code> / <code>.zip</code> para PlayStation 1, que necesita tu propia BIOS.
+          Todo se procesa en tu navegador: los archivos no se suben a ningún servidor.
         </p>
         <p class="foot-mini">
           Código abierto con licencia MIT. <a href="https://github.com/Andressance/lexiboy" target="_blank" rel="noopener">Código en GitHub</a>.
-          GBA: gbajs2 (BSD). SNES: EmulatorJS (GPL-3.0, snes9x).
+          GBA: gbajs2 (BSD). SNES, NES, Game Boy, Sega, N64, DS y PS1: EmulatorJS (GPL-3.0) y sus núcleos libres.
         </p>
       </footer>
     </div>

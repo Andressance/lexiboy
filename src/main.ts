@@ -7,6 +7,8 @@ import { dueCards } from './lib/srs';
 import { createHomeView } from './views/home';
 import { createEmulatorView } from './views/emulator';
 import { createSnesView } from './views/snes';
+import { createRetroView } from './views/retro';
+import { RETRO_SYSTEMS, type RetroSystemId } from './lib/retro';
 import { createMinigameView } from './views/minigame';
 import { createSnesGameView } from './views/snes-game';
 import { createHistoryView } from './views/history';
@@ -19,6 +21,13 @@ const TABS: Array<{ id: TabId; label: string; short: string; icon: IconName; gro
   { id: 'inicio', label: 'Inicio', short: 'Inicio', icon: 'home' },
   { id: 'emulador', label: 'Emulador GBA', short: 'GBA', icon: 'gba' },
   { id: 'snes', label: 'Emulador SNES', short: 'SNES', icon: 'snes' },
+  { id: 'nes', label: 'Emulador NES', short: 'NES', icon: 'nes' },
+  { id: 'gb', label: 'Emulador Game Boy', short: 'GB', icon: 'gb' },
+  { id: 'md', label: 'Emulador Mega Drive', short: 'MD', icon: 'megadrive' },
+  { id: 'smsgg', label: 'Emulador Sega 8 bits (Master System y Game Gear)', short: 'SMS/GG', icon: 'sega8' },
+  { id: 'n64', label: 'Emulador Nintendo 64', short: 'N64', icon: 'n64' },
+  { id: 'nds', label: 'Emulador Nintendo DS', short: 'NDS', icon: 'nds' },
+  { id: 'ps1', label: 'Emulador PlayStation', short: 'PS1', icon: 'ps1' },
   { id: 'minijuego', label: 'Cuento GBA', short: 'Cuento GBA', icon: 'lighthouse' },
   { id: 'snesjuego', label: 'Cuento SNES', short: 'Cuento SNES', icon: 'tower' },
   { id: 'historial', label: 'Historial', short: 'Historial', icon: 'clock' },
@@ -109,6 +118,13 @@ function boot(): void {
     inicio: createHomeView(ctx),
     emulador: createEmulatorView(ctx),
     snes: createSnesView(ctx),
+    nes: createRetroView(ctx, RETRO_SYSTEMS.nes),
+    gb: createRetroView(ctx, RETRO_SYSTEMS.gb),
+    md: createRetroView(ctx, RETRO_SYSTEMS.md),
+    smsgg: createRetroView(ctx, RETRO_SYSTEMS.smsgg),
+    n64: createRetroView(ctx, RETRO_SYSTEMS.n64),
+    nds: createRetroView(ctx, RETRO_SYSTEMS.nds),
+    ps1: createRetroView(ctx, RETRO_SYSTEMS.ps1),
     minijuego: createMinigameView(ctx),
     snesjuego: createSnesGameView(ctx),
     historial: createHistoryView(ctx),

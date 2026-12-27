@@ -1,7 +1,19 @@
 export type LangCode = 'eng' | 'jpn' | 'fra' | 'deu' | 'spa' | 'por' | 'ita';
 
 export type ProviderId = 'offline' | 'browser' | 'ollama';
-export type SourceId = 'gba' | 'snes' | 'minijuego' | 'minijuego-snes' | 'manual';
+export type SourceId =
+  | 'gba'
+  | 'snes'
+  | 'nes'
+  | 'gb'
+  | 'md'
+  | 'smsgg'
+  | 'n64'
+  | 'nds'
+  | 'ps1'
+  | 'minijuego'
+  | 'minijuego-snes'
+  | 'manual';
 
 export interface Keyword {
   term: string;

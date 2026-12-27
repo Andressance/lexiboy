@@ -440,10 +440,15 @@ export async function captureText(rawSource: HTMLCanvasElement, opts: CaptureOpt
     return { w: Math.max(1, Math.round(native.w * s)), h: Math.max(1, Math.round(native.h * s)) };
   };
 
+  // Altura objetivo por pasada: las cajas de diálogo pequeñas (SNES/GBA) siguen
+  // en 160-220 px; las capturas más altas (pantalla completa de GB 144, NES 240,
+  // NDS 384...) se amplían más para que la letra de píxel no llegue diminuta.
+  const baseTarget = Math.max(160, Math.min(600, Math.round(native.h * 4)));
+  const targets = [baseTarget, Math.round(baseTarget * 1.25), Math.round(baseTarget * 1.375)];
   const passes: Pass[] = [
-    { label: 'suave 160 (Lanczos)', build: (img) => { const { w, h } = sizeFor(160); return resample(img, w, h, 'lanczos', PAD); } },
-    { label: 'suave 200 (Catmull-Rom)', build: (img) => { const { w, h } = sizeFor(200); return resample(img, w, h, 'catrom', PAD); } },
-    { label: 'suave 220 (Catmull-Rom)', build: (img) => { const { w, h } = sizeFor(220); return resample(img, w, h, 'catrom', PAD); } },
+    { label: `suave ${targets[0]} (Lanczos)`, build: (img) => { const { w, h } = sizeFor(targets[0]); return resample(img, w, h, 'lanczos', PAD); } },
+    { label: `suave ${targets[1]} (Catmull-Rom)`, build: (img) => { const { w, h } = sizeFor(targets[1]); return resample(img, w, h, 'catrom', PAD); } },
+    { label: `suave ${targets[2]} (Catmull-Rom)`, build: (img) => { const { w, h } = sizeFor(targets[2]); return resample(img, w, h, 'catrom', PAD); } },
     { label: 'píxel ×14', build: (img) => {
       let scale = Math.max(4, Math.min(14, Math.round(320 / Math.max(8, img.h))));
       if (img.w * scale > 4200) scale = Math.max(3, Math.floor(4200 / img.w));

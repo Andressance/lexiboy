@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LexiBoy · EmulatorJS</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #0e0d12;
+        overflow: hidden;
+      }
+
+      #game {
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <script>
+      (function () {
+        var EJS_CDN = 'https://cdn.emulatorjs.org/stable/data/';
+        var root = document.getElementById('game');
+        var origin = location.origin;
+        var seq = 0;
+        var pending = {};
+        var started = false;
+
+        function reply(msg, transfer) {
+          parent.postMessage(msg, origin, transfer || []);
+        }
+
+        function emulator() {
+          return window.EJS_emulator || null;
+        }
+
+        function gm() {
+          var e = emulator();
+          return e && e.gameManager ? e.gameManager : null;
+        }
+
+        function capturePng() {
+          var e = emulator();
+          if (!e) return Promise.resolve(null);
+          var first = Promise.resolve()
+            .then(function () {
+              return e.gameManager && e.gameManager.screenshot ? e.gameManager.screenshot() : null;
+            })
+            .then(function (raw) {
+              if (raw && raw.byteLength > 0) return new Blob([raw], { type: 'image/png' });
+              return null;
+            })
+            .catch(function () {
+              return null;
+            });
+          return first.then(function (blob) {
+            if (blob || !e.screenshot) return blob;
+            return new Promise(function (resolve) {
+              var timer = setTimeout(function () {
+                resolve(null);
+              }, 4000);
+              var done = function (b) {
+                clearTimeout(timer);
+                resolve(b instanceof Blob ? b : null);
+              };
+              try {
+                var r = e.screenshot(done);
+                if (r && typeof r.then === 'function') r.then(done, function () { done(null); });
+              } catch (err) {
+                done(null);
+              }
+            });
+          }).then(function (blob) {
+            if (!blob) return null;
+            return blob.arrayBuffer();
+          });
+        }
+
+        window.addEventListener('message', async function (ev) {
+          if (ev.source !== parent || ev.origin !== origin) return;
+          var msg = ev.data || {};
+          if (!msg || typeof msg !== 'object') return;
+
+          if (msg.type === 'result') {
+            var p = pending[msg.id];
+            if (p) {
+              delete pending[msg.id];
+              if (msg.error) p.reject(new Error(msg.error));
+              else p.resolve(msg);
+            }
+            return;
+          }
+
+          if (msg.type === 'key') {
+            var target = root.querySelector('canvas') || root;
+            var evt = new KeyboardEvent(msg.down ? 'keydown' : 'keyup', {
+              code: msg.code,
+              key: msg.key,
+              bubbles: true,
+              cancelable: true,
+              repeat: !!msg.repeat,
+            });
+            try {
+              Object.defineProperty(evt, 'keyCode', { get: function () { return msg.keyCode; } });
+              Object.defineProperty(evt, 'which', { get: function () { return msg.keyCode; } });
+            } catch (err) { /* ignora */ }
+            target.dispatchEvent(evt);
+            return;
+          }
+
+          if (msg.type === 'boot') {
+            if (started) {
+              reply({ type: 'error', message: 'El emulador de esta pestaña ya está en marcha.' });
+              return;
+            }
+            started = true;
+            try {
+              var romUrl = URL.createObjectURL(new Blob([msg.rom], { type: 'application/octet-stream' }));
+              var external = null;
+              if (msg.bios) {
+                external = {
+                  '/scph5501.bin': URL.createObjectURL(new Blob([msg.bios], { type: 'application/octet-stream' })),
+                };
+              }
+              window.EJS_player = '#game';
+              window.EJS_core = msg.core;
+              window.EJS_gameUrl = romUrl;
+              window.EJS_gameName = msg.gameName;
+              window.EJS_gameID = msg.slug;
+              window.EJS_pathtodata = EJS_CDN;
+              window.EJS_startOnLoaded = true;
+              window.EJS_backgroundColor = '#0e0d12';
+              window.EJS_color = '#DB4C33';
+              window.EJS_disableCue = true;
+              window.EJS_volume = typeof msg.volume === 'number' ? msg.volume : 1;
+              window.EJS_language = 'es-ES';
+              try {
+                var isTouch = window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints || 0) > 0;
+                if (isTouch) window.EJS_defaultOptions = { 'virtual-gamepad': 'enabled' };
+              } catch (err) { /* ignora */ }
+              if (external) window.EJS_externalFiles = external;
+              window.EJS_onGameStart = function () {
+                reply({ type: 'event', name: 'started' });
+              };
+              window.EJS_ready = function () {
+                setTimeout(function () {
+                  var btn = root.querySelector('.ejs_start_button');
+                  if (btn) btn.click();
+                }, 300);
+              };
+              var s = document.createElement('script');
+              s.src = EJS_CDN + 'loader.js?t=' + Date.now();
+              s.onerror = function () {
+                reply({ type: 'error', message: 'No se pudo descargar EmulatorJS desde su CDN.' });
+              };
+              document.head.appendChild(s);
+            } catch (err) {
+              reply({ type: 'error', message: (err && err.message) || 'No se pudo iniciar el emulador.' });
+            }
+            return;
+          }
+
+          try {
+            var e = emulator();
+            if (!e) {
+              reply({ type: 'result', id: msg.id, error: 'El emulador aún no está listo.' });
+              return;
+            }
+            if (msg.type === 'screenshot') {
+              var buf = await capturePng();
+              if (!buf) reply({ type: 'result', id: msg.id, error: 'No hay captura disponible.' });
+              else reply({ type: 'result', id: msg.id, buffer: buf }, [buf]);
+            } else if (msg.type === 'restart') {
+              if (e.gameManager && e.gameManager.restart) e.gameManager.restart();
+              reply({ type: 'result', id: msg.id, ok: true });
+            } else if (msg.type === 'pause') {
+              if (e.pause) e.pause();
+              reply({ type: 'result', id: msg.id, ok: true });
+            } else if (msg.type === 'resume') {
+              if (e.play) e.play();
+              reply({ type: 'result', id: msg.id, ok: true });
+            } else if (msg.type === 'volume') {
+              if (msg.on) {
+                if (e.volume === 0) e.volume = 0.7;
+                if (e.setVolume) e.setVolume(e.volume || 1);
+              } else {
+                e.volume = e.volume || 1;
+                if (e.setVolume) e.setVolume(0);
+              }
+              reply({ type: 'result', id: msg.id, ok: true });
+            } else if (msg.type === 'fullscreen') {
+              if (e.toggleFullscreen) e.toggleFullscreen(true);
+              reply({ type: 'result', id: msg.id, ok: true });
+            } else if (msg.type === 'saveState') {
+              var saved = !!(e.gameManager && e.gameManager.quickSave && e.gameManager.quickSave(msg.slot));
+              reply({ type: 'result', id: msg.id, ok: saved });
+            } else if (msg.type === 'loadState') {
+              if (e.gameManager && e.gameManager.quickLoad) e.gameManager.quickLoad(msg.slot);
+              reply({ type: 'result', id: msg.id, ok: true });
+            } else if (msg.type === 'exportSave') {
+              var g = gm();
+              var data = g && g.getSaveFile ? g.getSaveFile(false) : null;
+              if (!data || !data.byteLength) {
+                reply({ type: 'result', id: msg.id, error: 'Sin datos de guardado.' });
+              } else {
+                var copy = new Uint8Array(data);
+                reply({ type: 'result', id: msg.id, buffer: copy.buffer }, [copy.buffer]);
+              }
+            } else if (msg.type === 'importSave') {
+              var g2 = gm();
+              var path = g2 && g2.getSaveFilePath ? g2.getSaveFilePath() : null;
+              if (!g2 || !g2.FS || !path) {
+                reply({ type: 'result', id: msg.id, ok: false });
+                return;
+              }
+              var arr = new Uint8Array(msg.buffer);
+              if (g2.FS.analyzePath(path).exists) g2.FS.unlink(path);
+              var dirs = path.split('/');
+              dirs.pop();
+              var cur = '';
+              for (var i = 0; i < dirs.length; i++) {
+                var d = dirs[i];
+                cur += (cur ? '/' : '') + d;
+                if (cur && !g2.FS.analyzePath(cur).exists && g2.FS.mkdir) g2.FS.mkdir(cur);
+              }
+              g2.FS.writeFile(path, arr);
+              if (g2.loadSaveFiles) g2.loadSaveFiles();
+              reply({ type: 'result', id: msg.id, ok: true });
+            } else {
+              reply({ type: 'result', id: msg.id, ok: false });
+            }
+          } catch (err) {
+            reply({ type: 'result', id: msg.id, error: (err && err.message) || 'Error en el emulador.' });
+          }
+        });
+
+        reply({ type: 'frame-ready' });
+      })();
+    </script>
+  </body>
+</html>

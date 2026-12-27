@@ -29,6 +29,13 @@ const PATHS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   trash: '<path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13M10 11v5M14 11v5"/>',
   scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/>',
+  nes: '<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 10v4M6 12h4"/><circle cx="15" cy="11" r=".7" fill="currentColor"/><circle cx="17" cy="13" r=".7" fill="currentColor"/>',
+  gb: '<rect x="7" y="3" width="10" height="18" rx="3"/><rect x="9" y="5.5" width="6" height="5" rx="1"/><path d="M10 14v3M8.5 15.5h3"/><circle cx="15" cy="15" r=".7" fill="currentColor"/><circle cx="13.6" cy="17" r=".7" fill="currentColor"/>',
+  megadrive: '<rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 11v2M6 12h2"/><circle cx="15" cy="11" r=".7" fill="currentColor"/><circle cx="16.8" cy="13" r=".7" fill="currentColor"/><circle cx="13" cy="13" r=".7" fill="currentColor"/>',
+  sega8: '<rect x="4" y="7" width="16" height="10" rx="3"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="10.5" r=".8" fill="currentColor"/><circle cx="17" cy="13.5" r=".8" fill="currentColor"/>',
+  n64: '<path d="M8 8l2-4h4l2 4"/><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 10v4M9 17h6"/><circle cx="10" cy="14" r=".8" fill="currentColor"/><circle cx="14" cy="14" r=".8" fill="currentColor"/>',
+  nds: '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M8 12h8M4 7v10M20 7v10"/>',
+  ps1: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M14.5 10.5 18.5 6.5"/>',
 } as const;
 
 export type IconName = keyof typeof PATHS;

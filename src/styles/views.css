@@ -317,6 +317,34 @@
   background: var(--lb-mostaza);
 }
 
+.led-nes {
+  background: var(--lb-coral);
+}
+
+.led-gb {
+  background: var(--lb-menta);
+}
+
+.led-md {
+  background: var(--lb-mostaza);
+}
+
+.led-smsgg {
+  background: var(--lb-menta);
+}
+
+.led-n64 {
+  background: var(--lb-mostaza);
+}
+
+.led-nds {
+  background: var(--lb-menta);
+}
+
+.led-ps1 {
+  background: var(--lb-coral);
+}
+
 .gba-screen-wrap {
   position: relative;
   aspect-ratio: 3 / 2;
@@ -389,6 +417,20 @@
   color: color-mix(in oklab, var(--lb-papel) 62%, var(--lb-tinta));
 }
 
+.overlay-card .bios-line {
+  color: var(--lb-tinta);
+}
+
+.overlay-card .bios-line.bios-ok {
+  background: var(--lb-menta);
+  color: #fffbf4;
+}
+
+.overlay-card .bios-line.bios-missing {
+  background: var(--lb-mostaza);
+  color: var(--lb-tinta);
+}
+
 .overlay-card .btn-primary {
   background: var(--lb-coral);
   border-color: var(--lb-coral);
@@ -453,6 +495,46 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.retro-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0e0d12;
+}
+
+.bios-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid color-mix(in oklab, var(--lb-mostaza) 40%, var(--line));
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+}
+
+.bios-box .tiny {
+  color: var(--text-soft);
+}
+
+.bios-line {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.bios-line.bios-ok {
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+}
+
+.bios-line.bios-missing {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
 }
 
 .snes-player canvas,

@@ -4,7 +4,20 @@ import { icon } from '../lib/icons';
 import { LANGS } from '../lib/lang';
 import type { ViewModule } from './types';
 
-const SOURCE_LABEL: Record<string, string> = { gba: 'GBA', minijuego: 'Mini juego', manual: 'Manual' };
+const SOURCE_LABEL: Record<string, string> = {
+  gba: 'GBA',
+  snes: 'SNES',
+  nes: 'NES',
+  gb: 'Game Boy',
+  md: 'Mega Drive',
+  smsgg: 'Sega 8 bits',
+  n64: 'Nintendo 64',
+  nds: 'Nintendo DS',
+  ps1: 'PlayStation',
+  minijuego: 'Mini juego',
+  'minijuego-snes': 'Cuento SNES',
+  manual: 'Manual',
+};
 
 export function createHistoryView(ctx: AppContext): ViewModule {
   const el = h('div', { class: 'view-inner' });
