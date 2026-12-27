@@ -1,6 +1,7 @@
 name: Deploy to GitHub Pages
 
-# Publica LexiBoy en GitHub Pages en cada push a main.
+# Alternativa a publicar la carpeta /docs: si en Settings → Pages eliges
+# "GitHub Actions" como origen, este flujo construye y publica en cada push.
 on:
   push:
     branches: [main]
@@ -23,14 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
       - run: node scripts/fetch-gbajs.mjs
       - run: npx tsc --noEmit
       - run: npx vite build --outDir dist
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
