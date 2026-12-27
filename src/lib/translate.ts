@@ -69,14 +69,13 @@ export async function translateText(opts: TranslateOptions): Promise<LessonLine>
       translation = aiText;
       quality = 'ai';
       provider = 'browser';
-      // La explicación se construye con el diccionario local + notas de gramática.
-      let expl = offline.explanation;
-      if (expl.startsWith('No hay pista suficiente')) expl = '';
-      explanation = expl || 'Traducción hecha por el modelo de IA en tu navegador. Pulsa en una palabra clave para repasarla.';
-      // Añade palabras útiles que el diccionario local no vio.
-      if (!keywords.length) {
-        keywords = [];
-      }
+      // La explicación se construye con el diccionario local + notas de gramática,
+      // sin el aviso de "traducción aproximada" (la frase ya viene de la IA).
+      const expl = offline.explanation
+        .replace(/^Traducción aproximada[\s\S]*?Ajustes\.\s*/u, '')
+        .replace(/^No hay pista suficiente[\s\S]*$/u, '')
+        .trim();
+      explanation = (expl ? expl + '\n' : '') + 'Frase traducida por la IA en tu navegador; revisa las palabras clave.';
       rememberWords(lang, keywords);
       opts.onProgress?.('Listo', 100);
     } catch (err) {
