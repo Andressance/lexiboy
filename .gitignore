@@ -1,0 +1,9 @@
+node_modules
+dist
+docs
+public/gbajs
+*.local
+.DS_Store
+.test-roms
+*.gba
+*.sav
