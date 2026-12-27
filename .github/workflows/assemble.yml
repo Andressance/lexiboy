@@ -1,0 +1,22 @@
+name: Assemble upload
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/.upload/part-*']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack files
+        run: |
+          cat scripts/.upload/part-*.txt | base64 -d | tar xzf -
+          rm -rf scripts/.upload .github/workflows/assemble.yml
+          git config user.name "lexiboy-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: ensamblar archivos v2"
+          git push
