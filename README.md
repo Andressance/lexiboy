@@ -103,10 +103,11 @@ src/lib/ai-browser.ts      transformers.js (Opus-MT, NLLB-200) con WebGPU → WA
 src/lib/ai-ollama.ts       Cliente de Ollama (/api/chat con formato JSON)
 src/lib/offline.ts         Diccionario local, palabras clave y notas de gramática
 src/lib/srs.ts             Repetición espaciada (SM-2 simplificado) y quiz
-src/data/dictionary.ts     Diccionario y notas de gramática (en, ja, fr, de)
-src/data/minigame.ts       Guion del mini juego en cuatro idiomas
+src/data/dictionary*.ts    Diccionario y notas de gramática (en, ja, fr, de)
+src/data/minigame/         Guion del mini juego en cuatro idiomas
+src/styles/                Hojas de estilo (base y vistas)
 src/views/                 Vistas: emulador, minijuego, historial, vocabulario, quiz, ajustes
-.github/workflows/pages.yml Despliegue en GitHub Pages con Actions
+.github/workflows/pages.yml Despliegue opcional en GitHub Pages con Actions
 ```
 
 ### Publicar en GitHub Pages
@@ -116,7 +117,7 @@ El flujo [`.github/workflows/pages.yml`](.github/workflows/pages.yml) construye 
 ## Créditos y licencias
 
 - **LexiBoy**: licencia [MIT](LICENSE), idea original de Andrés (Andressance).
-- **gbajs2** (GBA.js community fork), de Jeffrey Pfau y Andrew Chase: licencia BSD 2-Clause. `scripts/fetch-gbajs.mjs` copia el texto en `public/gbajs/COPYING`. Cambio local: se desactiva el render por *worker* para usar siempre el render software (evita problemas de rutas en sitios estáticos).
+- **gbajs2** (GBA.js community fork), de Jeffrey Pfau y Andrew Chase: licencia BSD 2-Clause. El texto está en [`public/gbajs/COPYING`](public/gbajs/COPYING). Cambio local: se desactiva el render por *worker* para usar siempre el render software (evita problemas de rutas en sitios estáticos).
 - **tesseract.js**: Apache-2.0 (OCR). Los datos de idioma se descargan de jsDelivr.
 - **@huggingface/transformers** (transformers.js): Apache-2.0. Modelos: `Xenova/opus-mt-*-es` (CC-BY-4.0) y `Xenova/nllb-200-distilled-600M` (CC-BY-NC-4.0; solo uso no comercial).
 - **Ollama** y los modelos que instales tienen sus propias licencias.
