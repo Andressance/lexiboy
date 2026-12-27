@@ -1,8 +1,9 @@
 import type { AppContext } from '../app';
 import type { LessonLine } from '../types';
 import { clear, h } from '../lib/dom';
-import { LANGS } from '../lib/lang';
+import { LANGS, normalizeText } from '../lib/lang';
 import { cardId } from '../lib/srs';
+import { breakWords } from '../lib/wordbreak';
 
 export interface LessonPanel {
   el: HTMLElement;
@@ -25,7 +26,7 @@ const QUALITY_LABEL: Record<string, string> = {
   rough: 'traducción aproximada',
 };
 
-/** Shared lesson panel: original | translation, explanation and keyword chips. */
+/** Shared lesson panel: original | translation, word-by-word, explanation and keyword chips. */
 export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay ninguna línea.'): LessonPanel {
   const el = h('div', { class: 'lesson' });
   let current: LessonLine | null = null;
@@ -36,6 +37,35 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
   function renderEmpty(msg: string): void {
     clear(body);
     body.append(h('p', { class: 'muted lesson-empty' }, msg));
+  }
+
+  function renderWords(line: LessonLine): HTMLElement | null {
+    const rawWords = line.words?.length ? line.words : breakWords(line.original, line.lang);
+    if (!rawWords.length) return null;
+    const kwMap = new Map(line.keywords.map((k) => [normalizeText(k.term), k.meaning]));
+    const words = rawWords.map((w) => {
+      if (w.meaning) return w;
+      const fromKw = kwMap.get(normalizeText(w.term));
+      return fromKw ? { ...w, meaning: fromKw } : w;
+    });
+    const isJa = line.lang === 'jpn';
+    const wrap = h('div', { class: 'lesson-words' });
+    wrap.append(h('span', { class: 'lesson-label' }, isJa ? 'Palabra por palabra (con romaji)' : 'Palabra por palabra'));
+    const list = h('div', { class: 'word-grid' });
+    for (const w of words) {
+      const known = !!w.meaning;
+      list.append(
+        h(
+          'div',
+          { class: `word-chip ${known ? '' : 'word-unknown'}`, title: known ? `${w.term} = ${w.meaning}` : 'Sin traducción en el diccionario local' },
+          h('span', { class: 'word-term', lang: line.lang }, w.term),
+          w.reading ? h('span', { class: 'word-reading' }, w.reading) : null,
+          h('span', { class: 'word-meaning' }, known ? w.meaning : '¿?'),
+        ),
+      );
+    }
+    wrap.append(list);
+    return wrap;
   }
 
   function renderLine(line: LessonLine): void {
@@ -66,6 +96,8 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
         h('p', { class: 'lesson-text' }, line.translation),
       ),
     );
+
+    const wordsEl = renderWords(line);
 
     const expl = h(
       'div',
@@ -112,6 +144,27 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
         ),
       );
     }
+    // Añadir palabras sueltas del desglose que aún no estén en vocabulario.
+    const extraFromWords = (line.words?.length ? line.words : [])
+      .filter((w) => w.meaning && w.term.length > 1)
+      .map((w) => ({ term: w.term, meaning: w.meaning as string }))
+      .filter((kw) => !ctx.cards.some((c) => c.id === cardId(line.lang, kw.term)) && !missing.some((m) => m.term === kw.term));
+    if (extraFromWords.length) {
+      actions.append(
+        h(
+          'button',
+          {
+            class: 'btn btn-small btn-ghost',
+            onclick: () => {
+              const n = ctx.addKeywords(line.lang, extraFromWords, line.source);
+              ctx.toast(`${n} ${n === 1 ? 'palabra añadida' : 'palabras añadidas'} al vocabulario.`, 'ok');
+              renderLine(line);
+            },
+          },
+          'Añadir todas las palabras',
+        ),
+      );
+    }
     actions.append(
       h(
         'button',
@@ -129,7 +182,9 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
       ),
     );
 
-    body.append(head, pair, expl);
+    body.append(head, pair);
+    if (wordsEl) body.append(wordsEl);
+    body.append(expl);
     if (line.keywords.length) body.append(kwWrap);
     if (line.warnings?.length) {
       body.append(h('div', { class: 'lesson-warnings' }, ...line.warnings.map((w) => h('p', null, '⚠ ' + w))));

@@ -1,11 +1,13 @@
 import { DICT, GRAMMAR_NOTES } from '../data/dictionary';
 import { LANGS, normalizeText } from './lang';
-import type { Keyword, LangCode } from '../types';
+import { breakWords } from './wordbreak';
+import type { Keyword, LangCode, WordInfo } from '../types';
 
 export interface OfflineResult {
   translation: string;
   explanation: string;
   keywords: Keyword[];
+  words: WordInfo[];
   quality: 'exact' | 'rough';
   coverage: number;
 }
@@ -60,7 +62,6 @@ export function findKeywords(text: string, lang: LangCode, userDict: Record<stri
 function grammarHints(text: string, lang: LangCode): string[] {
   const hints: string[] = [];
   const t = text.trim();
-  const low = ` ${t.toLowerCase()} `;
 
   if (lang === 'eng') {
     if (/\b(i'm|you're|we're|they're|it's|that's|there's)\b/i.test(t)) hints.push('Las formas con apóstrofo son contracciones: I\'m = I am (soy/estoy), it\'s = it is (es/está), there\'s = there is (hay).');
@@ -72,6 +73,7 @@ function grammarHints(text: string, lang: LangCode): string[] {
     if (/\b(please|thank you|thanks|sorry|welcome)\b/i.test(t)) hints.push('Fórmula de cortesía: "please" = por favor; "thank you" = gracias; "sorry" = lo siento; "welcome" = bienvenido/a.');
     if (/\?\s*$/.test(t)) hints.push('Termina en "?": es una pregunta; en inglés suele empezar por do/does/is/are/can/what/where/who/why/how.');
     if (/\b[a-z]+'s\b/i.test(t) && !/\b(it's|that's|what's|he's|she's|there's|let's)\b/i.test(t)) hints.push('El apóstrofo + s ("\'s") indica posesión: Leo\'s lamp = la lámpara de Leo.');
+    if (/\b(going to|gonna)\s+\w+/i.test(t)) hints.push('"going to + verbo" = futuro cercano o intención: I\'m going to help = voy a ayudar.');
   } else if (lang === 'jpn') {
     if (/[は]/.test(t)) hints.push('は (se lee "wa") marca el tema: "私は" = en cuanto a mí / yo.');
     if (/[が]/.test(t)) hints.push('が (ga) marca el sujeto que hace la acción o que existe.');
@@ -85,7 +87,7 @@ function grammarHints(text: string, lang: LangCode): string[] {
     if (/か[。？?]?$/.test(t)) hints.push('か (ka) al final es la marca de pregunta.');
     if (/ください/.test(t)) hints.push('ください (kudasai) = "por favor": pide que alguien haga algo.');
     if (/ましょう/.test(t)) hints.push('ましょう (mashou) = "vamos a..." (invitación).');
-    if (/[て]います|ています/.test(t)) hints.push('～ています indica una acción en curso o un estado: 来ています = está llegando.');
+    if (/ています/.test(t)) hints.push('～ています indica una acción en curso o un estado: 来ています = está llegando.');
   } else if (lang === 'fra') {
     if (/\b(est|sont|suis|êtes|était|étaient)\b/i.test(t)) hints.push('est / sont / suis / êtes = ser o estar (est = es/está, suis = soy/estoy, êtes = es usted / sois).');
     if (/\b(ne|n')\b.*\bpas\b/i.test(t)) hints.push('La negación francesa va en dos partes: "ne ... pas" alrededor del verbo (Je ne sais pas = no sé).');
@@ -106,11 +108,14 @@ function grammarHints(text: string, lang: LangCode): string[] {
   return hints;
 }
 
-function baseExplanation(lang: LangCode, keywords: Keyword[], hints: string[], quality: 'exact' | 'rough'): string {
+function baseExplanation(lang: LangCode, keywords: Keyword[], hints: string[], quality: 'exact' | 'rough', coverage: number): string {
   const parts: string[] = [];
   const name = LANGS[lang]?.name ?? lang;
   if (quality === 'exact') {
     parts.push(`Frase hecha en ${name.toLowerCase()}: su traducción es directa.`);
+  } else {
+    const pct = Math.round(coverage * 100);
+    if (pct > 0) parts.push(`Traducción aproximada palabra por palabra (se reconoce el ${pct}% del texto). Revisa la lista de abajo y, si quieres una frase natural, activa un modelo de IA en Ajustes.`);
   }
   if (keywords.length) {
     parts.push('Palabras clave: ' + keywords.map((k) => `${k.term} = ${k.meaning}`).join('; ') + '.');
@@ -119,9 +124,66 @@ function baseExplanation(lang: LangCode, keywords: Keyword[], hints: string[], q
     parts.push('Gramática: ' + hints.join(' '));
   }
   if (!keywords.length && !hints.length && quality !== 'exact') {
-    parts.push('No hay pista suficiente en el diccionario local. Elige un modelo de IA en Ajustes para una traducción completa, o escribe la frase de otra forma.');
+    parts.push('No hay pista suficiente en el diccionario local. Elige un modelo de IA en Ajustes para una traducción completa, o corrige el texto a mano.');
   }
   return parts.join('\n');
+}
+
+/** Gloss in Spanish, keeping the word order of the original. Unknown words in [brackets]. */
+function glossTranslate(dict: Record<string, string>, tokens: string[]): { text: string; known: number; total: number } {
+  const out: string[] = [];
+  let known = 0;
+  let total = 0;
+  let i = 0;
+  while (i < tokens.length) {
+    const raw = tokens[i];
+    const clean = raw.replace(/^[^\p{L}\p{N}'’]+|[^\p{L}\p{N}'’]+$/gu, '');
+    if (!clean) { i += 1; continue; }
+    total += 1;
+    let done = false;
+    for (let span = Math.min(4, tokens.length - i); span >= 1; span--) {
+      const parts = tokens.slice(i, i + span).map((w) => w.replace(/^[^\p{L}\p{N}'’]+|[^\p{L}\p{N}'’]+$/gu, '').toLowerCase().replace(/’/g, "'"));
+      if (parts.some((p) => !p)) continue;
+      const phrase = parts.join(' ');
+      const found = dict[phrase];
+      if (found && span > 1) {
+        out.push(found);
+        known += span;
+        total += span - 1;
+        i += span;
+        done = true;
+        break;
+      }
+    }
+    if (done) continue;
+    const lower = clean.toLowerCase().replace(/’/g, "'");
+    let found = dict[lower];
+    if (!found && clean !== raw) found = dict[lower];
+    if (!found) {
+      // plurales / terminaciones sencillas
+      const tries: string[] = [];
+      if (lower.length > 3) {
+        if (lower.endsWith('ies')) tries.push(lower.slice(0, -3) + 'y');
+        if (lower.endsWith('es')) tries.push(lower.slice(0, -2));
+        if (lower.endsWith('s')) tries.push(lower.slice(0, -1));
+        if (lower.endsWith('en')) tries.push(lower.slice(0, -2));
+        if (lower.endsWith('e')) tries.push(lower.slice(0, -1));
+        if (lower.endsWith('ing')) tries.push(lower.slice(0, -3), lower.slice(0, -3) + 'e');
+        if (lower.endsWith('ed')) tries.push(lower.slice(0, -2), lower.slice(0, -1));
+      }
+      for (const t of tries) {
+        if (t.length >= 2 && dict[t]) { found = dict[t]; break; }
+      }
+    }
+    if (found) {
+      out.push(found);
+      known += 1;
+    } else {
+      out.push(`[${clean}]`);
+    }
+    i += 1;
+  }
+  return { text: out.join(' '), known, total };
 }
 
 /** Translate without any AI: phrasebook-like lookup + word-by-word gloss. */
@@ -130,40 +192,42 @@ export function translateOffline(text: string, lang: LangCode, userDict: Record<
   const norm = normalizeText(text);
   const hints = grammarHints(text, lang);
   const keywords = findKeywords(text, lang, userDict);
+  const words = breakWords(text, lang, userDict);
 
   // 1) Frase exacta o casi exacta en el diccionario.
   const exactKey = Object.keys(dict).find((k) => normalizeText(k) === norm);
   if (exactKey) {
     return {
       translation: dict[exactKey],
-      explanation: baseExplanation(lang, keywords, hints, 'exact'),
+      explanation: baseExplanation(lang, keywords, hints, 'exact', 1),
       keywords,
+      words,
       quality: 'exact',
       coverage: 1,
     };
   }
 
-  // 2) Cobertura por palabras: cuántas palabras del texto conocemos.
-  const tokens = lang === 'jpn' ? [] : norm.split(/\s+/).filter(Boolean);
-  let covered = 0;
-  for (const tok of tokens) {
-    const clean = tok.replace(/^[^\p{L}']+|[^\p{L}']+$/gu, '');
-    if (!clean) continue;
-    if (dict[clean] || keywords.some((k) => normalizeText(k.term).split(/\s+/).includes(clean))) covered += 1;
-  }
-  const coverage = tokens.length ? covered / tokens.length : keywords.length ? 0.5 : 0;
-
+  // 2) Traducción aproximada palabra por palabra (solo para idiomas con espacios).
   let translation: string;
-  if (keywords.length && coverage >= 0.5) {
-    translation = keywords.map((k) => k.meaning).join(' · ');
-  } else if (keywords.length) {
-    translation = keywords.map((k) => `${k.term} = ${k.meaning}`).join(' · ');
+  let coverage: number;
+  if (lang === 'jpn') {
+    coverage = keywords.length ? 0.5 : 0;
+    translation = keywords.length ? keywords.map((k) => k.meaning).join(' · ') : '—';
   } else {
-    translation = '—';
+    const tokens = text.trim().split(/\s+/).filter(Boolean);
+    const gloss = glossTranslate(dict, tokens);
+    coverage = gloss.total ? gloss.known / gloss.total : 0;
+    if (gloss.known > 0 && coverage >= 0.34) {
+      translation = gloss.text;
+    } else if (keywords.length) {
+      translation = keywords.map((k) => `${k.term} = ${k.meaning}`).join(' · ');
+    } else {
+      translation = '—';
+    }
   }
 
-  const explanation = baseExplanation(lang, keywords, hints, 'rough');
-  return { translation, explanation, keywords, quality: 'rough', coverage };
+  const explanation = baseExplanation(lang, keywords, hints, 'rough', coverage);
+  return { translation, explanation, keywords, words, quality: 'rough', coverage };
 }
 
 export function offlineGlossary(lang: LangCode): Record<string, string> {
