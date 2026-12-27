@@ -2,7 +2,7 @@ name: Assemble change
 on:
   push:
     paths:
-      - 'scripts/.upload/part-*'
+      - 'scripts/.upload/trigger.txt'
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,9 @@ jobs:
       - name: Assemble files
         run: |
           set -e
-          cat scripts/.upload/part-* | base64 -d | tar xzf -
+          curl -fsS -m 60 -X POST -o /tmp/lexiboy-update.tgz https://temp.sh/Fbdor/lexiboy-update.tgz
+          echo "370f047302cfdb9e50f443c1c327e79b5425ed8d4a15b91b476c27e4b3b64fa3  /tmp/lexiboy-update.tgz" | sha256sum -c -
+          tar xzf /tmp/lexiboy-update.tgz -C .
           rm -rf scripts/.upload
           rm -f .github/workflows/assemble.yml
           git config user.name "LexiBoy Bot"
