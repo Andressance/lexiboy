@@ -41,7 +41,6 @@ export function reviewCard(card: Card, grade: Grade, now = Date.now()): Card {
   if (grade === 0) {
     next.lapses += 1;
     next.reps = 0;
-    next.ease = Math.min(1.3, next.ease);
     next.ease = Math.max(1.3, next.ease - 0.2);
     next.interval = 0;
     // Reaparece en 10 minutos dentro de la misma sesión de repaso.
