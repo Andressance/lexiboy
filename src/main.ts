@@ -1,47 +1,58 @@
 import './styles.css';
+import './styles/extra.css';
+import './styles/extra-mobile.css';
 import { createApp, type AppContext, type TabId } from './app';
 import { clear, h } from './lib/dom';
 import { dueCards } from './lib/srs';
+import { createHomeView } from './views/home';
 import { createEmulatorView } from './views/emulator';
+import { createSnesView } from './views/snes';
 import { createMinigameView } from './views/minigame';
+import { createSnesGameView } from './views/snes-game';
 import { createHistoryView } from './views/history';
 import { createVocabView } from './views/vocab';
 import { createQuizView } from './views/quiz';
 import { createSettingsView } from './views/settings';
 import type { ViewModule } from './views/types';
 
-const TABS: Array<{ id: TabId; label: string; icon: string }> = [
-  { id: 'emulador', label: 'Emulador GBA', icon: '🎮' },
-  { id: 'minijuego', label: 'Mini juego', icon: '🏮' },
-  { id: 'historial', label: 'Historial', icon: '📜' },
-  { id: 'vocabulario', label: 'Vocabulario', icon: '🃏' },
-  { id: 'quiz', label: 'Quiz', icon: '❓' },
-  { id: 'ajustes', label: 'Ajustes', icon: '⚙️' },
+const TABS: Array<{ id: TabId; label: string; short: string; icon: string }> = [
+  { id: 'inicio', label: 'Inicio', short: 'Inicio', icon: '🏠' },
+  { id: 'emulador', label: 'Emulador GBA', short: 'GBA', icon: '🎮' },
+  { id: 'snes', label: 'Emulador SNES', short: 'SNES', icon: '🍄' },
+  { id: 'minijuego', label: 'Mini juego GBA', short: 'Cuento GBA', icon: '🏮' },
+  { id: 'snesjuego', label: 'Mini juego SNES', short: 'Cuento SNES', icon: '💎' },
+  { id: 'historial', label: 'Historial', short: 'Historial', icon: '📜' },
+  { id: 'vocabulario', label: 'Vocabulario', short: 'Vocab.', icon: '🃏' },
+  { id: 'quiz', label: 'Quiz', short: 'Quiz', icon: '❓' },
+  { id: 'ajustes', label: 'Ajustes', short: 'Ajustes', icon: '⚙️' },
 ];
 
 const validTabs = new Set<string>(TABS.map((t) => t.id));
+const DEFAULT_TAB: TabId = 'inicio';
 
 function hashTab(): TabId {
   const raw = location.hash.replace(/^#\/?/, '').split('?')[0];
-  return (validTabs.has(raw) ? raw : 'emulador') as TabId;
+  if (raw === 'snes-juego') return 'snesjuego';
+  return (validTabs.has(raw) ? raw : DEFAULT_TAB) as TabId;
 }
 
-let current: TabId = 'emulador';
+let current: TabId | null = null;
 let views: Record<TabId, ViewModule>;
 let ctx: AppContext;
 const tabButtons = new Map<TabId, HTMLButtonElement>();
 const badges = new Map<TabId, HTMLElement>();
 
-function navigate(tab: TabId, updateHash = true): void {
-  if (!views) return;
-  if (tab === current) return;
-  views[current]?.onHide?.();
+function activate(tab: TabId, updateHash: boolean): void {
+  if (current === tab) return;
+  if (current) views[current]?.onHide?.();
   current = tab;
   for (const t of TABS) {
     const section = document.getElementById(`view-${t.id}`);
     if (section) section.hidden = t.id !== tab;
-    tabButtons.get(t.id)?.classList.toggle('active', t.id === tab);
-    tabButtons.get(t.id)?.setAttribute('aria-current', t.id === tab ? 'page' : 'false');
+    const btn = tabButtons.get(t.id);
+    btn?.classList.toggle('active', t.id === tab);
+    btn?.setAttribute('aria-current', t.id === tab ? 'page' : 'false');
+    if (t.id === tab) btn?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   }
   views[tab]?.onShow?.();
   if (updateHash) {
@@ -52,7 +63,13 @@ function navigate(tab: TabId, updateHash = true): void {
   window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
 }
 
+function navigate(tab: TabId): void {
+  if (!views) return;
+  activate(tab, false);
+}
+
 function updateBadges(): void {
+  if (!ctx) return;
   const due = dueCards(ctx.cards).length;
   const hist = ctx.history.length;
   const set = (id: TabId, text: string) => {
@@ -72,9 +89,10 @@ function buildTabs(): void {
     const badge = h('span', { class: 'tab-badge', hidden: true });
     const btn = h(
       'button',
-      { class: 'tab', type: 'button', onclick: () => navigate(t.id) },
+      { class: `tab tab-${t.id}`, type: 'button', title: t.label, 'aria-label': t.label, onclick: () => activate(t.id, true) },
       h('span', { class: 'tab-icon', 'aria-hidden': 'true' }, t.icon),
       h('span', { class: 'tab-label' }, t.label),
+      h('span', { class: 'tab-short' }, t.short),
       badge,
     );
     tabButtons.set(t.id, btn);
@@ -84,12 +102,15 @@ function buildTabs(): void {
 }
 
 function boot(): void {
-  ctx = createApp((tab) => navigate(tab, false));
+  ctx = createApp((tab) => navigate(tab));
   buildTabs();
 
   views = {
+    inicio: createHomeView(ctx),
     emulador: createEmulatorView(ctx),
+    snes: createSnesView(ctx),
     minijuego: createMinigameView(ctx),
+    snesjuego: createSnesGameView(ctx),
     historial: createHistoryView(ctx),
     vocabulario: createVocabView(ctx),
     quiz: createQuizView(ctx),
@@ -100,33 +121,22 @@ function boot(): void {
     const section = document.getElementById(`view-${t.id}`)!;
     clear(section);
     section.append(views[t.id].el);
-    section.hidden = t.id !== current;
+    section.hidden = true;
     void views[t.id].mount?.();
   }
 
-  current = hashTab();
-  // Fuerza la activación de la pestaña inicial.
-  const initial = current;
-  current = 'emulador';
-  if (initial === 'emulador') {
-    views.emulador.onShow?.();
-    tabButtons.get('emulador')?.classList.add('active');
-    tabButtons.get('emulador')?.setAttribute('aria-current', 'page');
-  } else {
-    navigate(initial, false);
-  }
-
   ctx.onDataChange(updateBadges);
-  updateBadges();
+  activate(hashTab(), false);
 
-  document.getElementById('brand')?.addEventListener('click', () => navigate('emulador'));
+  document.getElementById('brand')?.addEventListener('click', () => activate('inicio', true));
   window.addEventListener('hashchange', () => {
     const t = hashTab();
-    if (t !== current) navigate(t, false);
+    if (t !== current) activate(t, false);
   });
 
   // Al ocultar la pestaña del navegador, pausa el emulador y la animación.
   document.addEventListener('visibilitychange', () => {
+    if (!current) return;
     if (document.hidden) views[current]?.onHide?.();
     else views[current]?.onShow?.();
   });
