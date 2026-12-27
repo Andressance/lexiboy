@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="LexiBoy: emulador de Game Boy Advance en el navegador que traduce los diálogos del juego y los convierte en lecciones de idioma."
+    />
+    <title>LexiBoy · Juega en GBA y aprende idiomas</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand" id="brand">
+          <span class="brand-logo" aria-hidden="true">L</span>
+          <div>
+            <h1>LexiBoy</h1>
+            <p class="brand-sub">Juega en Game Boy Advance. Aprende el idioma.</p>
+          </div>
+        </div>
+        <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+      </header>
+
+      <main id="view-root">
+        <section class="view" id="view-emulador" data-view="emulador"></section>
+        <section class="view" id="view-minijuego" data-view="minijuego" hidden></section>
+        <section class="view" id="view-historial" data-view="historial" hidden></section>
+        <section class="view" id="view-vocabulario" data-view="vocabulario" hidden></section>
+        <section class="view" id="view-quiz" data-view="quiz" hidden></section>
+        <section class="view" id="view-ajustes" data-view="ajustes" hidden></section>
+      </main>
+
+      <footer class="foot">
+        <p>
+          <strong>LexiBoy no incluye ni distribuye ROMs, BIOS ni juegos de Nintendo.</strong>
+          Cada persona carga su propia copia legal en formato <code>.gba</code>. Todo se procesa en tu
+          navegador: los archivos no se suben a ningún servidor.
+        </p>
+        <p class="foot-mini">
+          Código abierto con licencia MIT ·
+          <a href="https://github.com/Andressance/lexiboy" target="_blank" rel="noopener">GitHub</a>
+        </p>
+      </footer>
+    </div>
+
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+    <div id="modal-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

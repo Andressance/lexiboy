@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Third-party components:
+
+- gbajs2 (GBA.js community fork) is distributed under the BSD 2-Clause license.
+  Copyright (c) 2012, Jeffrey Pfau; Copyright (c) 2020, Andrew Chase.
+  The license text is copied next to the library in public/gbajs/COPYING by
+  scripts/fetch-gbajs.mjs. That script makes one small modification: the worker
+  renderer is disabled so the software renderer is always used.
+- tesseract.js (Apache-2.0), @huggingface/transformers (Apache-2.0) and the
+  AI models downloaded at runtime keep their own licenses.

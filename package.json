@@ -1,0 +1,30 @@
+{
+  "name": "lexiboy",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Emulador de Game Boy Advance en el navegador que convierte los diálogos del juego en lecciones de idioma.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Andressance",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Andressance/lexiboy.git"
+  },
+  "scripts": {
+    "prepare:gbajs": "node scripts/fetch-gbajs.mjs",
+    "predev": "node scripts/fetch-gbajs.mjs",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "prebuild": "node scripts/fetch-gbajs.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
