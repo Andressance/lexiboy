@@ -104,7 +104,7 @@ export function createQuizView(ctx: AppContext): ViewModule {
         h('span', { class: 'pill pill-ok' }, `Aciertos: ${score}`),
       ),
       h('div', { class: 'quiz-question' },
-        h('span', { class: 'pill pill-lang' }, `${lang.flag} ${lang.name}`),
+        h('span', { class: 'pill pill-lang' }, `${lang.code.slice(0, 2).toUpperCase()}  ${lang.name}`),
         h('p', { class: 'quiz-term', lang: card.lang }, card.term),
         h('p', { class: 'muted small' }, '¿Qué significa en español?'),
       ),
@@ -122,7 +122,7 @@ export function createQuizView(ctx: AppContext): ViewModule {
     );
     if (answered) {
       panel.append(
-        h('p', { class: `quiz-feedback ${chosen === q.answer ? 'ok' : 'bad'}` }, chosen === q.answer ? '✓ ¡Correcto!' : `✗ Casi. La respuesta correcta es «${q.answer}».`),
+        h('p', { class: `quiz-feedback ${chosen === q.answer ? 'ok' : 'bad'}` }, chosen === q.answer ? 'Correcto.' : `Casi. La respuesta correcta es «${q.answer}».`),
         h('div', { class: 'row center' },
           h('button', { class: 'btn btn-primary', onclick: () => next() }, index + 1 >= questions.length ? 'Ver resultado' : 'Siguiente pregunta (Enter)'),
         ),

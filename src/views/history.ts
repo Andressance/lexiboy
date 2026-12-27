@@ -1,5 +1,6 @@
 import type { AppContext } from '../app';
 import { clear, formatDate, h } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { LANGS } from '../lib/lang';
 import type { ViewModule } from './types';
 
@@ -64,7 +65,7 @@ export function createHistoryView(ctx: AppContext): ViewModule {
         'article',
         { class: 'panel history-item' },
         h('div', { class: 'history-head' },
-          h('span', { class: 'pill pill-lang' }, `${lang?.flag ?? ''} ${lang?.name ?? line.lang}`),
+          h('span', { class: 'pill pill-lang' }, `${(lang?.code ?? line.lang).slice(0, 2).toUpperCase()}  ${lang?.name ?? line.lang}`),
           h('span', { class: 'pill' }, SOURCE_LABEL[line.source] ?? line.source),
           h('span', { class: 'muted small' }, formatDate(line.createdAt)),
           h('span', { class: 'grow' }),
@@ -75,7 +76,7 @@ export function createHistoryView(ctx: AppContext): ViewModule {
               ctx.deleteHistory(line.id);
               render();
             },
-          }, '🗑 Borrar'),
+          }, icon('trash'), h('span', null, 'Borrar')),
         ),
         h('div', { class: 'lesson-pair' },
           h('div', { class: 'lesson-box lesson-original' }, h('span', { class: 'lesson-label' }, 'Original'), h('p', { class: 'lesson-text', lang: line.lang }, line.original)),

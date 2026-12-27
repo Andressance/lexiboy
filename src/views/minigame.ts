@@ -3,6 +3,7 @@ import type { LessonLine } from '../types';
 import type { MgLine, MiniGameLang, SceneId } from '../data/minigame';
 import { MINIGAME_LANGS, MINIGAME_TITLE } from '../data/minigame';
 import { clear, h } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { createLessonPanel } from './lesson';
 import type { ViewModule } from './types';
 
@@ -205,7 +206,7 @@ export function createMinigameView(ctx: AppContext): ViewModule {
       h(
         'div',
         { class: 'panel mg-intro' },
-        h('h2', null, `🎮 Mini juego original: «${MINIGAME_TITLE}»`),
+        h('h2', null, `Mini juego original: «${MINIGAME_TITLE}»`),
         h(
           'p',
           { class: 'muted' },
@@ -299,7 +300,7 @@ export function createMinigameView(ctx: AppContext): ViewModule {
             h(
               'button',
               { class: 'mg-lang-btn', onclick: () => startGame(l) },
-              h('span', { class: 'mg-lang-flag' }, l.flag),
+              h('span', { class: 'mg-lang-code' }, l.lang.slice(0, 2).toUpperCase()),
               h('strong', null, l.label),
               h('span', { class: 'tiny muted' }, l.blurb),
             ),
@@ -443,7 +444,7 @@ export function createMinigameView(ctx: AppContext): ViewModule {
     clear(endEl);
     endEl.append(
       h('div', { class: 'mg-end-card' },
-        h('span', { class: 'mg-end-icon' }, '🏮'),
+        h('span', { class: 'mg-end-icon' }, icon('lighthouse')),
         h('h3', null, currentLang.ending.title),
         h('p', null, currentLang.ending.text),
         h('div', { class: 'row wrap center' },

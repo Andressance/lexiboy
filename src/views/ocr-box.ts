@@ -73,7 +73,7 @@ export function createOcrBox(ctx: AppContext, provider: CaptureProvider, opts: O
     placeholder: 'El texto leído de la pantalla aparece aquí. Puedes corregirlo antes de traducir.',
     spellcheck: 'false',
   });
-  const captureBtn = h('button', { class: 'btn btn-primary', disabled: true }, opts.captureLabel ?? '🎯 Capturar pantalla y traducir (F2)');
+  const captureBtn = h('button', { class: 'btn btn-primary', disabled: true }, opts.captureLabel ?? 'Capturar pantalla y traducir (F2)');
   const translateBtn = h('button', { class: 'btn' }, 'Traducir texto');
   const doubtfulEl = h('div', { class: 'doubtful', hidden: true });
   const metaEl = h('p', { class: 'muted small ocr-meta', hidden: true });
@@ -82,7 +82,7 @@ export function createOcrBox(ctx: AppContext, provider: CaptureProvider, opts: O
 
   function refreshButtons(): void {
     captureBtn.disabled = !enabled || busyCapture;
-    captureBtn.textContent = busyCapture ? 'Capturando…' : opts.captureLabel ?? '🎯 Capturar pantalla y traducir (F2)';
+    captureBtn.textContent = busyCapture ? 'Capturando…' : opts.captureLabel ?? 'Capturar pantalla y traducir (F2)';
   }
 
   function applyCorrection(original: string, replacement: string, index: number): void {

@@ -3,37 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b1020" />
+    <meta name="theme-color" content="#F6F0E4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1A171F" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
-      content="LexiBoy: emulador de Game Boy Advance y Super Nintendo en el navegador que traduce los diálogos del juego, los explica y los convierte en lecciones de idioma, vocabulario y quizzes."
+      content="LexiBoy: emulador de Game Boy Advance y Super Nintendo en el navegador que traduce los diálogos del juego, los explica palabra por palabra y los convierte en tarjetas de vocabulario y quiz."
     />
-    <title>LexiBoy · Juega en GBA y SNES y aprende idiomas</title>
+    <title>LexiBoy · Aprende idiomas jugando en GBA y SNES</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,500..700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
+    <a class="skip-link" href="#view-root">Saltar al contenido</a>
     <div id="app">
       <header class="topbar">
-        <div class="brand" id="brand">
-          <span class="brand-logo" aria-hidden="true">L</span>
-          <div>
-            <h1>LexiBoy</h1>
-            <p class="brand-sub">Juega en Game Boy Advance y Super Nintendo. Aprende el idioma.</p>
-          </div>
-        </div>
+        <button class="brand" id="brand" type="button" aria-label="LexiBoy, volver a Inicio">
+          <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="var(--lb-tinta)" />
+            <rect x="8" y="7" width="24" height="17" rx="3" fill="var(--lb-papel)" opacity=".16" />
+            <rect x="11" y="10" width="3.5" height="3.5" fill="var(--lb-coral)" />
+            <rect x="14.5" y="13.5" width="3.5" height="3.5" fill="var(--lb-mostaza)" />
+            <rect x="18" y="17" width="3.5" height="3.5" fill="var(--lb-menta)" />
+            <rect x="11" y="26" width="4" height="7" fill="var(--lb-papel)" />
+            <rect x="15" y="29" width="9" height="4" fill="var(--lb-coral)" />
+          </svg>
+          <span class="brand-text">
+            <h1 class="brand-name">LexiBoy</h1>
+            <span class="brand-sub">Aprende idiomas jugando</span>
+          </span>
+        </button>
         <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
       </header>
 
       <main id="view-root">
-        <section class="view" id="view-inicio" data-view="inicio"></section>
-        <section class="view" id="view-emulador" data-view="emulador" hidden></section>
-        <section class="view" id="view-snes" data-view="snes" hidden></section>
-        <section class="view" id="view-minijuego" data-view="minijuego" hidden></section>
-        <section class="view" id="view-snesjuego" data-view="snesjuego" hidden></section>
-        <section class="view" id="view-historial" data-view="historial" hidden></section>
-        <section class="view" id="view-vocabulario" data-view="vocabulario" hidden></section>
-        <section class="view" id="view-quiz" data-view="quiz" hidden></section>
-        <section class="view" id="view-ajustes" data-view="ajustes" hidden></section>
+        <section class="view" id="view-inicio" data-view="inicio" aria-label="Inicio"></section>
+        <section class="view" id="view-emulador" data-view="emulador" aria-label="Emulador de Game Boy Advance" hidden></section>
+        <section class="view" id="view-snes" data-view="snes" aria-label="Emulador de Super Nintendo" hidden></section>
+        <section class="view" id="view-minijuego" data-view="minijuego" aria-label="Cuento de Game Boy Advance" hidden></section>
+        <section class="view" id="view-snesjuego" data-view="snesjuego" aria-label="Cuento de Super Nintendo" hidden></section>
+        <section class="view" id="view-historial" data-view="historial" aria-label="Historial" hidden></section>
+        <section class="view" id="view-vocabulario" data-view="vocabulario" aria-label="Vocabulario" hidden></section>
+        <section class="view" id="view-quiz" data-view="quiz" aria-label="Quiz" hidden></section>
+        <section class="view" id="view-ajustes" data-view="ajustes" aria-label="Ajustes" hidden></section>
       </main>
 
       <footer class="foot">
@@ -44,9 +60,8 @@
           los archivos no se suben a ningún servidor.
         </p>
         <p class="foot-mini">
-          Código abierto con licencia MIT ·
-          <a href="https://github.com/Andressance/lexiboy" target="_blank" rel="noopener">GitHub</a>
-          · GBA: gbajs2 (BSD) · SNES: EmulatorJS (GPL-3.0, snes9x)
+          Código abierto con licencia MIT. <a href="https://github.com/Andressance/lexiboy" target="_blank" rel="noopener">Código en GitHub</a>.
+          GBA: gbajs2 (BSD). SNES: EmulatorJS (GPL-3.0, snes9x).
         </p>
       </footer>
     </div>

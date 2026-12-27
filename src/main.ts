@@ -1,8 +1,8 @@
 import './styles.css';
 import './styles/extra.css';
-import './styles/extra-mobile.css';
 import { createApp, type AppContext, type TabId } from './app';
 import { clear, h } from './lib/dom';
+import { icon, type IconName } from './lib/icons';
 import { dueCards } from './lib/srs';
 import { createHomeView } from './views/home';
 import { createEmulatorView } from './views/emulator';
@@ -15,16 +15,16 @@ import { createQuizView } from './views/quiz';
 import { createSettingsView } from './views/settings';
 import type { ViewModule } from './views/types';
 
-const TABS: Array<{ id: TabId; label: string; short: string; icon: string }> = [
-  { id: 'inicio', label: 'Inicio', short: 'Inicio', icon: '🏠' },
-  { id: 'emulador', label: 'Emulador GBA', short: 'GBA', icon: '🎮' },
-  { id: 'snes', label: 'Emulador SNES', short: 'SNES', icon: '🍄' },
-  { id: 'minijuego', label: 'Mini juego GBA', short: 'Cuento GBA', icon: '🏮' },
-  { id: 'snesjuego', label: 'Mini juego SNES', short: 'Cuento SNES', icon: '💎' },
-  { id: 'historial', label: 'Historial', short: 'Historial', icon: '📜' },
-  { id: 'vocabulario', label: 'Vocabulario', short: 'Vocab.', icon: '🃏' },
-  { id: 'quiz', label: 'Quiz', short: 'Quiz', icon: '❓' },
-  { id: 'ajustes', label: 'Ajustes', short: 'Ajustes', icon: '⚙️' },
+const TABS: Array<{ id: TabId; label: string; short: string; icon: IconName; group?: 'primary' | 'secondary' }> = [
+  { id: 'inicio', label: 'Inicio', short: 'Inicio', icon: 'home' },
+  { id: 'emulador', label: 'Emulador GBA', short: 'GBA', icon: 'gba' },
+  { id: 'snes', label: 'Emulador SNES', short: 'SNES', icon: 'snes' },
+  { id: 'minijuego', label: 'Cuento GBA', short: 'Cuento GBA', icon: 'lighthouse' },
+  { id: 'snesjuego', label: 'Cuento SNES', short: 'Cuento SNES', icon: 'tower' },
+  { id: 'historial', label: 'Historial', short: 'Historial', icon: 'clock' },
+  { id: 'vocabulario', label: 'Vocabulario', short: 'Vocab.', icon: 'cards' },
+  { id: 'quiz', label: 'Quiz', short: 'Quiz', icon: 'quiz' },
+  { id: 'ajustes', label: 'Ajustes', short: 'Ajustes', icon: 'sliders' },
 ];
 
 const validTabs = new Set<string>(TABS.map((t) => t.id));
@@ -90,7 +90,7 @@ function buildTabs(): void {
     const btn = h(
       'button',
       { class: `tab tab-${t.id}`, type: 'button', title: t.label, 'aria-label': t.label, onclick: () => activate(t.id, true) },
-      h('span', { class: 'tab-icon', 'aria-hidden': 'true' }, t.icon),
+      h('span', { class: 'tab-icon', 'aria-hidden': 'true' }, icon(t.icon)),
       h('span', { class: 'tab-label' }, t.label),
       h('span', { class: 'tab-short' }, t.short),
       badge,

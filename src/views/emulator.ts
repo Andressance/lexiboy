@@ -1,6 +1,7 @@
 import type { AppContext } from '../app';
 import type { SaveStateMeta } from '../types';
 import { clear, formatRelative, h } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { GbaEmulator, type ButtonName } from '../lib/emulator';
 import { captureText } from '../lib/ocr';
 import { createOcrBox } from './ocr-box';
@@ -39,7 +40,12 @@ export function createEmulatorView(ctx: AppContext): ViewModule {
   const titleEl = h('span', { class: 'rom-title' }, 'Sin ROM');
   const pauseBtn = h('button', { class: 'btn btn-small', disabled: true }, 'Pausa');
   const restartBtn = h('button', { class: 'btn btn-small', disabled: true }, 'Reiniciar');
-  const soundBtn = h('button', { class: 'btn btn-small' }, ctx.settings.soundOn ? '🔊 Sonido' : '🔇 Silenciado');
+  const soundBtn = h('button', { class: 'btn btn-small' });
+  function renderSoundLabel(): void {
+    clear(soundBtn);
+    soundBtn.append(icon(ctx.settings.soundOn ? 'soundOn' : 'soundOff'), ctx.settings.soundOn ? 'Sonido' : 'Silencio');
+  }
+  renderSoundLabel();
   const fileInput = h('input', { type: 'file', accept: '.gba,.GBA,application/octet-stream', hidden: true });
   const slotsEl = h('div', { class: 'slots' });
 
@@ -75,9 +81,9 @@ export function createEmulatorView(ctx: AppContext): ViewModule {
       h(
         'div',
         { class: 'gba-frame' },
-        h('div', { class: 'gba-frame-top' }, statusDot, h('span', { class: 'gba-brand' }, 'LexiBoy ADVANCE · GBA'), titleEl),
+        h('div', { class: 'gba-frame-top' }, statusDot, h('span', { class: 'gba-brand' }, 'LexiBoy Advance'), titleEl),
         h('div', { class: 'gba-screen-wrap' }, canvas, overlay),
-        h('div', { class: 'gba-frame-bottom' }, pauseBtn, restartBtn, soundBtn, h('span', { class: 'gba-hint' }, 'Flechas/WASD · J/Z = A · K/X = B · Enter = Start · F2 capturar · F4/F5 guardar/cargar')),
+        h('div', { class: 'gba-frame-bottom' }, pauseBtn, restartBtn, soundBtn, h('span', { class: 'gba-hint' }, 'Flechas o WASD. J/Z = A, K/X = B, Enter = Start. F2 capturar, F4/F5 guardar y cargar.')),
       ),
       buildTouchControls(),
       h(
@@ -157,11 +163,11 @@ export function createEmulatorView(ctx: AppContext): ViewModule {
     overlay.classList.add('gba-overlay-start');
     overlay.append(
       h('div', { class: 'overlay-card' },
-        h('span', { class: 'overlay-icon' }, '🕹️'),
+        h('span', { class: 'overlay-icon' }, icon('cartridge')),
         h('h3', null, 'Carga tu propia ROM .gba'),
-        h('p', null, 'Arrastra aquí un archivo .gba o elígelo desde tu equipo.'),
+        h('p', null, 'Arrastra un .gba o elígelo desde tu equipo.'),
         h('button', { class: 'btn btn-primary', onclick: () => fileInput.click() }, 'Elegir archivo .gba'),
-        h('p', { class: 'tiny muted' }, 'LexiBoy no incluye ni distribuye ROMs, BIOS ni juegos de Nintendo. Usa solo tu copia legal.'),
+        h('p', { class: 'tiny muted' }, 'No se incluyen ROMs ni BIOS de Nintendo. Usa tu copia legal.'),
       ),
     );
   }
@@ -222,7 +228,7 @@ export function createEmulatorView(ctx: AppContext): ViewModule {
         h('button', { class: 'btn btn-tiny', onclick: () => saveSlot(slot.id) }, 'Guardar'),
         h('button', { class: 'btn btn-tiny', disabled: !meta, onclick: () => loadSlot(slot.id) }, 'Cargar'),
       );
-      if (meta) btns.append(h('button', { class: 'btn btn-tiny btn-ghost', title: 'Borrar', onclick: () => deleteSlot(meta.key) }, '🗑'));
+      if (meta) btns.append(h('button', { class: 'btn btn-tiny btn-ghost', title: 'Borrar estado', 'aria-label': 'Borrar estado', onclick: () => deleteSlot(meta.key) }, icon('trash')));
       card.append(btns);
       row.append(card);
     }
@@ -271,7 +277,7 @@ export function createEmulatorView(ctx: AppContext): ViewModule {
     ctx.persistSettings();
     emu.setSound(ctx.settings.soundOn);
     emu.resumeAudio();
-    soundBtn.textContent = ctx.settings.soundOn ? '🔊 Sonido' : '🔇 Silenciado';
+    renderSoundLabel();
   });
 
   const frame = root.querySelector<HTMLElement>('.gba-frame')!;

@@ -1,5 +1,6 @@
 import type { AppContext } from '../app';
 import { clear, h } from '../lib/dom';
+import { icon, type IconName } from '../lib/icons';
 import { captureText } from '../lib/ocr';
 import { SnesEmulator } from '../lib/snes';
 import { createOcrBox } from './ocr-box';
@@ -20,11 +21,17 @@ export function createSnesView(ctx: AppContext): ViewModule {
   const fileInput = h('input', { type: 'file', accept: '.sfc,.smc,.fig,.SFC,.SMC', hidden: true });
   const saveInput = h('input', { type: 'file', accept: '.sav,.SAV', hidden: true });
   const restartBtn = h('button', { class: 'btn btn-small', disabled: true }, 'Reiniciar');
-  const soundBtn = h('button', { class: 'btn btn-small' }, ctx.settings.soundOn ? '🔊 Sonido' : '🔇 Silenciado');
-  const fsBtn = h('button', { class: 'btn btn-small', disabled: true }, '⛶ Pantalla completa');
+  const soundBtn = h('button', { class: 'btn btn-small' });
+  function renderSoundLabel(): void {
+    clear(soundBtn);
+    soundBtn.append(icon(ctx.settings.soundOn ? 'soundOn' : 'soundOff'), ctx.settings.soundOn ? 'Sonido' : 'Silencio');
+  }
+  renderSoundLabel();
+  const withIcon = (name: IconName, label: string): Array<HTMLElement | string> => [icon(name), label];
+  const fsBtn = h('button', { class: 'btn btn-small', disabled: true }, ...withIcon('expand', 'Pantalla completa'));
   const slotSel = h('select', { class: 'select select-small', 'aria-label': 'Ranura de estado' }, ...STATE_SLOTS.map((n) => h('option', { value: String(n) }, `Ranura ${n}`)));
-  const saveStateBtn = h('button', { class: 'btn btn-small', disabled: true }, '💾 Guardar estado');
-  const loadStateBtn = h('button', { class: 'btn btn-small', disabled: true }, '⤵ Cargar estado');
+  const saveStateBtn = h('button', { class: 'btn btn-small', disabled: true }, ...withIcon('save', 'Guardar estado'));
+  const loadStateBtn = h('button', { class: 'btn btn-small', disabled: true }, ...withIcon('load', 'Cargar estado'));
   const exportBtn = h('button', { class: 'btn btn-small', disabled: true }, 'Exportar .sav');
   const importBtn = h('button', { class: 'btn btn-small', disabled: true }, 'Importar .sav');
 
@@ -39,7 +46,7 @@ export function createSnesView(ctx: AppContext): ViewModule {
     },
     {
       source: 'snes',
-      captureLabel: '🎯 Capturar pantalla y traducir (F2)',
+      captureLabel: 'Capturar pantalla y traducir (F2)',
       emptyMessage: 'Carga una ROM de SNES, abre un diálogo y pulsa «Capturar pantalla y traducir». También puedes escribir una frase y pulsar «Traducir texto».',
     },
   );
@@ -53,7 +60,7 @@ export function createSnesView(ctx: AppContext): ViewModule {
       h(
         'div',
         { class: 'snes-frame' },
-        h('div', { class: 'gba-frame-top' }, h('span', { class: 'led led-snes' }), h('span', { class: 'gba-brand' }, 'LexiBoy SUPER · SNES'), titleEl),
+        h('div', { class: 'gba-frame-top' }, h('span', { class: 'led led-snes' }), h('span', { class: 'gba-brand' }, 'LexiBoy Super'), titleEl),
         screenWrap,
         h(
           'div',
@@ -61,7 +68,7 @@ export function createSnesView(ctx: AppContext): ViewModule {
           restartBtn,
           soundBtn,
           fsBtn,
-          h('span', { class: 'gba-hint' }, 'Teclado: flechas = cruzar · Z/X = A/B · A/S = X/Y · Enter = Start · Shift = Select. En móvil y tablet, mando en pantalla.'),
+          h('span', { class: 'gba-hint' }, 'Teclado: flechas para cruzar, Z/X = A/B, A/S = X/Y, Enter = Start, Shift = Select. En móvil, mando en pantalla.'),
         ),
       ),
       h(
@@ -94,11 +101,11 @@ export function createSnesView(ctx: AppContext): ViewModule {
     overlay.classList.add('gba-overlay-start');
     overlay.append(
       h('div', { class: 'overlay-card' },
-        h('span', { class: 'overlay-icon' }, '🍄'),
+        h('span', { class: 'overlay-icon' }, icon('snes')),
         h('h3', null, 'Carga tu propia ROM de Super Nintendo'),
-        h('p', null, 'Arrastra aquí un archivo .sfc o .smc o elígelo desde tu equipo.'),
+        h('p', null, 'Arrastra un .sfc o .smc o elígelo desde tu equipo.'),
         h('button', { class: 'btn btn-primary', onclick: () => fileInput.click() }, 'Elegir archivo .sfc / .smc'),
-        h('p', { class: 'tiny muted' }, 'LexiBoy no incluye ni distribuye ROMs ni BIOS de Nintendo. Usa solo tu copia legal.'),
+        h('p', { class: 'tiny muted' }, 'No se incluyen ROMs ni BIOS de Nintendo. Usa tu copia legal.'),
       ),
     );
   }
@@ -150,7 +157,7 @@ export function createSnesView(ctx: AppContext): ViewModule {
     ctx.settings.soundOn = !ctx.settings.soundOn;
     ctx.persistSettings();
     snes.setSound(ctx.settings.soundOn);
-    soundBtn.textContent = ctx.settings.soundOn ? '🔊 Sonido' : '🔇 Silenciado';
+    renderSoundLabel();
   });
   fsBtn.addEventListener('click', () => snes.fullscreen());
   saveStateBtn.addEventListener('click', () => {

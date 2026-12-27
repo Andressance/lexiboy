@@ -3,6 +3,7 @@ import type { LessonLine } from '../types';
 import type { SnesGameLang, SnesLine, SnesSceneId } from '../data/snesgame';
 import { SNESGAME_LANGS, SNESGAME_TITLE } from '../data/snesgame';
 import { clear, h } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { createLessonPanel } from './lesson';
 import type { ViewModule } from './types';
 
@@ -287,7 +288,7 @@ export function createSnesGameView(ctx: AppContext): ViewModule {
       h(
         'div',
         { class: 'panel mg-intro' },
-        h('h2', null, `🍄 Mini juego original para SNES: «${SNESGAME_TITLE}»`),
+        h('h2', null, `Mini juego original para SNES: «${SNESGAME_TITLE}»`),
         h(
           'p',
           { class: 'muted' },
@@ -378,7 +379,7 @@ export function createSnesGameView(ctx: AppContext): ViewModule {
             h(
               'button',
               { class: 'mg-lang-btn', onclick: () => startGame(l) },
-              h('span', { class: 'mg-lang-flag' }, l.flag),
+              h('span', { class: 'mg-lang-code' }, l.lang.slice(0, 2).toUpperCase()),
               h('strong', null, l.label),
               h('span', { class: 'tiny muted' }, l.blurb),
             ),
@@ -511,7 +512,7 @@ export function createSnesGameView(ctx: AppContext): ViewModule {
     clear(endEl);
     endEl.append(
       h('div', { class: 'mg-end-card snes-end-card' },
-        h('span', { class: 'mg-end-icon' }, '💎'),
+        h('span', { class: 'mg-end-icon' }, icon('tower')),
         h('h3', null, currentLang.ending.title),
         h('p', null, currentLang.ending.text),
         h('div', { class: 'row wrap center' },

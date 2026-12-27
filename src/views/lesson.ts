@@ -1,6 +1,7 @@
 import type { AppContext } from '../app';
 import type { LessonLine } from '../types';
 import { clear, h } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { LANGS, normalizeText } from '../lib/lang';
 import { cardId } from '../lib/srs';
 import { breakWords } from '../lib/wordbreak';
@@ -75,7 +76,7 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
     const head = h(
       'div',
       { class: 'lesson-head' },
-      h('span', { class: 'pill pill-lang' }, `${langInfo?.flag ?? ''} ${langInfo?.name ?? line.lang}`),
+      h('span', { class: 'pill pill-lang' }, `${(langInfo?.code ?? line.lang).slice(0, 2).toUpperCase()}  ${langInfo?.name ?? line.lang}`),
       h('span', { class: `pill pill-quality pill-${line.quality}` }, QUALITY_LABEL[line.quality] ?? line.quality),
       h('span', { class: 'pill pill-provider' }, PROVIDER_LABEL[line.provider] ?? line.provider),
     );
@@ -119,7 +120,7 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
             h('strong', null, kw.term),
             ' = ',
             kw.meaning,
-            inVocab ? h('span', { class: 'chip-check' }, ' ✓') : null,
+            inVocab ? h('span', { class: 'chip-check', title: 'Ya está en tu vocabulario' }, icon('check')) : null,
           ),
         );
       }
@@ -187,7 +188,7 @@ export function createLessonPanel(ctx: AppContext, emptyMessage = 'Aún no hay n
     body.append(expl);
     if (line.keywords.length) body.append(kwWrap);
     if (line.warnings?.length) {
-      body.append(h('div', { class: 'lesson-warnings' }, ...line.warnings.map((w) => h('p', null, '⚠ ' + w))));
+      body.append(h('div', { class: 'lesson-warnings' }, ...line.warnings.map((w) => h('p', null, w))));
     }
     body.append(actions);
   }

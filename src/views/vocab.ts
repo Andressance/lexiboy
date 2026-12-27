@@ -1,6 +1,7 @@
 import type { AppContext } from '../app';
 import type { Card, Grade, LangCode } from '../types';
 import { clear, formatRelative, h } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { LANGS, SOURCE_LANGS } from '../lib/lang';
 import { dueCards, formatInterval, maturity, previewIntervals, reviewCard } from '../lib/srs';
 import type { ViewModule } from './types';
@@ -84,7 +85,7 @@ export function createVocabView(ctx: AppContext): ViewModule {
         ),
         h('div', { class: 'flashcard' },
           h('div', { class: 'flashcard-top' },
-            h('span', { class: 'pill pill-lang' }, `${lang.flag} ${lang.name}`),
+            h('span', { class: 'pill pill-lang' }, `${lang.code.slice(0, 2).toUpperCase()}  ${lang.name}`),
             h('span', { class: 'muted small' }, current.reps === 0 ? 'Tarjeta nueva' : `Repasada ${current.reps} ${current.reps === 1 ? 'vez' : 'veces'}`),
           ),
           h('p', { class: 'flashcard-term', lang: current.lang }, current.term),
@@ -111,7 +112,7 @@ export function createVocabView(ctx: AppContext): ViewModule {
             gradeBtn(2, 'Bien', previews[2], 'grade-good', '3'),
             gradeBtn(3, 'Fácil', previews[3], 'grade-easy', '4'),
           ),
-          h('p', { class: 'muted small center' }, 'Atajos: 1 = Otra vez · 2 = Difícil · 3 = Bien · 4 = Fácil'),
+          h('p', { class: 'muted small center' }, 'Atajos de teclado: 1 Otra vez, 2 Difícil, 3 Bien, 4 Fácil.'),
         );
       }
       return box;
@@ -120,7 +121,7 @@ export function createVocabView(ctx: AppContext): ViewModule {
     // Resumen / inicio de sesión
     if (sessionDone > 0) {
       box.append(
-        h('div', { class: 'panel-head' }, h('h2', null, 'Sesión terminada'), h('span', { class: 'pill pill-ok' }, '✓')),
+        h('div', { class: 'panel-head' }, h('h2', null, 'Sesión terminada'), h('span', { class: 'pill pill-ok' }, 'Completada')),
         h('p', null, `Has repasado ${sessionDone} ${sessionDone === 1 ? 'tarjeta' : 'tarjetas'}${sessionAgain ? ` (${sessionAgain} para repetir pronto)` : ''}.`),
       );
     } else {
@@ -141,8 +142,8 @@ export function createVocabView(ctx: AppContext): ViewModule {
   function gradeBtn(g: Grade, label: string, days: number, cls: string, key: string): HTMLElement {
     return h(
       'button',
-      { class: `grade-btn ${cls}`, onclick: () => grade(g) },
-      h('strong', null, `${key} · ${label}`),
+      { class: `grade-btn ${cls}`, onclick: () => grade(g), title: `Tecla ${key}: ${label}`, 'aria-keyshortcuts': key },
+      h('strong', null, label),
       h('span', { class: 'tiny' }, formatInterval(days)),
     );
   }
@@ -155,7 +156,7 @@ export function createVocabView(ctx: AppContext): ViewModule {
     // Añadir a mano
     const term = h('input', { class: 'input', placeholder: 'Palabra o frase (idioma original)', 'aria-label': 'Palabra' });
     const meaning = h('input', { class: 'input', placeholder: 'Significado en español', 'aria-label': 'Significado' });
-    const langSel = h('select', { class: 'select', 'aria-label': 'Idioma' }, ...SOURCE_LANGS.map((l) => h('option', { value: l, selected: l === 'eng' }, `${LANGS[l].flag} ${LANGS[l].name}`)));
+    const langSel = h('select', { class: 'select', 'aria-label': 'Idioma' }, ...SOURCE_LANGS.map((l) => h('option', { value: l, selected: l === 'eng' }, LANGS[l].name)));
     wrap.append(
       h('div', { class: 'manual-add' },
         term,
@@ -180,7 +181,7 @@ export function createVocabView(ctx: AppContext): ViewModule {
               ctx.toast('Esa palabra ya existe en tu vocabulario.', 'info');
             }
           },
-        }, '+ Añadir tarjeta'),
+        }, icon('plus'), 'Añadir tarjeta'),
       ),
     );
 
@@ -194,7 +195,7 @@ export function createVocabView(ctx: AppContext): ViewModule {
       const m = maturity(c);
       table.append(
         h('div', { class: 'vocab-row' },
-          h('span', { class: 'pill pill-lang' }, LANGS[c.lang]?.flag ?? ''),
+          h('span', { class: 'pill pill-lang' }, (LANGS[c.lang]?.code ?? c.lang).slice(0, 2).toUpperCase()),
           h('div', { class: 'vocab-main' },
             h('strong', { lang: c.lang }, c.term),
             h('span', { class: 'vocab-meaning' }, c.meaning),
@@ -204,12 +205,13 @@ export function createVocabView(ctx: AppContext): ViewModule {
           h('button', {
             class: 'btn btn-tiny btn-ghost',
             title: 'Borrar tarjeta',
+            'aria-label': `Borrar ${c.term}`,
             onclick: () => {
               ctx.deleteCard(c.id);
               queue = queue.filter((q) => q.id !== c.id);
               render();
             },
-          }, '🗑'),
+          }, icon('trash')),
         ),
       );
     }

@@ -1,5 +1,6 @@
 import type { AppContext, TabId } from '../app';
 import { clear, h } from '../lib/dom';
+import { icon } from '../lib/icons';
 import { dueCards } from '../lib/srs';
 import type { ViewModule } from './types';
 
@@ -11,104 +12,127 @@ export function createHomeView(ctx: AppContext): ViewModule {
     return h(
       'div',
       { class: 'home-stats' },
-      h('div', { class: 'stat' }, h('strong', null, String(ctx.cards.length)), h('span', null, 'tarjetas')),
-      h('div', { class: 'stat stat-due' }, h('strong', null, String(due)), h('span', null, 'por repasar')),
-      h('div', { class: 'stat' }, h('strong', null, String(ctx.history.length)), h('span', null, 'líneas leídas')),
+      h('span', { class: 'stat' }, h('strong', null, String(ctx.cards.length)), ' tarjetas'),
+      h('span', { class: 'stat stat-due' }, h('strong', null, String(due)), ' para hoy'),
+      h('span', { class: 'stat' }, h('strong', null, String(ctx.history.length)), ' frases leídas'),
     );
   }
 
   function render(): void {
     clear(el);
+    const due = dueCards(ctx.cards).length;
+
     const step = (n: string, title: string, text: string, actions: Array<{ label: string; tab: TabId; primary?: boolean }>) =>
       h(
-        'div',
-        { class: 'step-card' },
-        h('span', { class: 'step-num' }, n),
-        h('h3', null, title),
-        h('p', { class: 'muted' }, text),
-        h('div', { class: 'row wrap' }, ...actions.map((a) => h('button', { class: `btn btn-small ${a.primary ? 'btn-primary' : ''}`, onclick: () => ctx.navigate(a.tab) }, a.label))),
+        'li',
+        { class: 'step' },
+        h('span', { class: 'step-num', 'aria-hidden': 'true' }, n),
+        h(
+          'div',
+          { class: 'step-body' },
+          h('h3', null, title),
+          h('p', null, text),
+          h('div', { class: 'row wrap step-actions' }, ...actions.map((a) => h('button', { class: `btn btn-small ${a.primary ? 'btn-primary' : ''}`, type: 'button', onclick: () => ctx.navigate(a.tab) }, a.label))),
+        ),
       );
 
     el.append(
       h(
         'section',
-        { class: 'home-hero panel' },
-        h('p', { class: 'home-kicker' }, 'Gratis · Sin cuentas · Sin claves · Todo en tu navegador'),
-        h('h2', null, 'Juega en Game Boy Advance o Super Nintendo y aprende el idioma mientras juegas'),
+        { class: 'home-hero' },
+        h('p', { class: 'home-kicker' }, 'GBA y SNES en el navegador'),
+        h('h2', null, 'Tus juegos, ahora también en clase de idiomas.'),
+        h('span', { class: 'pixel-stair', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
         h(
           'p',
           { class: 'home-lead' },
-          'LexiBoy lee los diálogos de la pantalla, los traduce al español, te los explica palabra por palabra (con romaji si es japonés) y convierte las palabras nuevas en tarjetas de repaso y quizzes. Funciona con tus propias ROMs (.gba, .sfc o .smc) y también con dos mini juegos originales que no necesitan ninguna ROM.',
+          'LexiBoy lee el diálogo de la pantalla, lo traduce al español, te lo explica palabra por palabra y guarda las palabras nuevas como tarjetas para repasar. Funciona con tus ROMs de GBA y SNES y con dos cuentos originales que no necesitan ROM.',
         ),
         stats(),
-        h('div', { class: 'row wrap home-cta' },
-          h('button', { class: 'btn btn-primary btn-big', onclick: () => ctx.navigate('emulador') }, '🎮 Empezar con GBA'),
-          h('button', { class: 'btn btn-primary btn-big btn-snes', onclick: () => ctx.navigate('snes') }, '🍄 Empezar con SNES'),
-          h('button', { class: 'btn btn-big', onclick: () => ctx.navigate('minijuego') }, '🏮 Mini juego gratis'),
+        h(
+          'div',
+          { class: 'home-cta' },
+          h('button', { class: 'btn btn-primary btn-big', type: 'button', onclick: () => ctx.navigate('emulador') }, icon('gba'), 'Cargar ROM de GBA'),
+          h('button', { class: 'btn btn-big', type: 'button', onclick: () => ctx.navigate('snes') }, icon('snes'), 'Cargar ROM de SNES'),
+          h('button', { class: 'btn btn-ghost btn-big', type: 'button', onclick: () => ctx.navigate('minijuego') }, icon('lighthouse'), 'Probar sin ROM'),
         ),
+        due > 0
+          ? h(
+              'button',
+              { class: 'home-resume', type: 'button', onclick: () => ctx.navigate('vocabulario') },
+              icon('cards'),
+              h('span', null, `${due} ${due === 1 ? 'tarjeta' : 'tarjetas'} por repasar`),
+              h('strong', null, 'Repasar'),
+            )
+          : null,
       ),
       h(
         'section',
-        { class: 'panel' },
-        h('h2', null, 'Cómo empezar en 3 pasos'),
-        h('p', { class: 'muted' }, 'No hace falta configurar nada: la traducción básica funciona sin internet y puedes activar una IA gratuita en Ajustes cuando quieras frases más naturales.'),
+        { class: 'panel home-steps' },
+        h('h2', null, 'Cómo funciona'),
+        h('p', { class: 'muted' }, 'Sin configurar nada: la traducción básica funciona sin internet y puedes activar una IA gratuita en Ajustes cuando quieras frases más naturales.'),
         h(
-          'div',
-          { class: 'steps-grid' },
-          step('1', 'Elige un juego', 'Carga tu propia ROM legal de GBA (.gba) o de SNES (.sfc / .smc), o abre un mini juego original gratis para probar sin ROM.', [
-            { label: 'Cargar ROM de GBA', tab: 'emulador', primary: true },
-            { label: 'Cargar ROM de SNES', tab: 'snes' },
-            { label: 'Mini juego SNES', tab: 'snesjuego' },
+          'ol',
+          { class: 'steps-list' },
+          step('1', 'Elige un juego', 'Carga tu ROM legal de GBA (.gba) o de SNES (.sfc / .smc), o abre un cuento original gratis para probar sin ROM.', [
+            { label: 'Abrir GBA', tab: 'emulador', primary: true },
+            { label: 'Abrir SNES', tab: 'snes' },
+            { label: 'Cuento SNES', tab: 'snesjuego' },
           ]),
-          step('2', 'Lee y traduce el diálogo', 'Cuando aparezca una caja de texto, toca el botón grande «Capturar y traducir» (o pulsa F2). LexiBoy recorta la caja, amplía la letra y pasa el OCR. Si alguna palabra sale dudosa, tócala para corregirla. También puedes escribir la frase a mano.', [
-            { label: 'Abrir GBA y leer', tab: 'emulador' },
-            { label: 'Abrir SNES y leer', tab: 'snes' },
+          step('2', 'Lee y traduce el diálogo', 'Cuando aparezca la caja de texto, pulsa Capturar pantalla y traducir (o F2). LexiBoy recorta la caja, amplía la letra y pasa el OCR. Si una palabra sale dudosa, tócala para corregirla. También puedes escribir la frase a mano.', [
+            { label: 'Leer en GBA', tab: 'emulador' },
+            { label: 'Leer en SNES', tab: 'snes' },
           ]),
-          step('3', 'Repasa y juega', 'Cada frase queda en el Historial con su explicación. Añade las palabras clave a Vocabulario y repásalas con fichas y con el Quiz cuando toque.', [
+          step('3', 'Repasa y juega', 'Cada frase queda en el Historial con su explicación. Guarda las palabras clave en Vocabulario y repásalas con tarjetas y con el Quiz.', [
             { label: 'Ir a Vocabulario', tab: 'vocabulario', primary: true },
             { label: 'Hacer un Quiz', tab: 'quiz' },
-            { label: 'Ver Ajustes', tab: 'ajustes' },
           ]),
         ),
       ),
       h(
         'section',
-        { class: 'home-grid' },
+        { class: 'home-consoles', 'aria-label': 'Consolas y cuentos' },
         h(
-          'div',
-          { class: 'panel console-card' },
-          h('h3', null, '🎮 Game Boy Advance'),
-          h('ul', { class: 'check-list' },
-            h('li', null, 'Tus archivos .gba, con sonido y mandos táctiles.'),
-            h('li', null, 'Guardado propio y 3 ranuras de estado (F4 / F5).'),
-            h('li', null, 'OCR desde la pantalla del emulador con corrección de palabras dudosas.'),
-          ),
-          h('button', { class: 'btn btn-primary', onclick: () => ctx.navigate('emulador') }, 'Abrir emulador de GBA'),
+          'article',
+          { class: 'console' },
+          h('span', { class: 'console-icon' }, icon('gba')),
+          h('h3', null, 'Game Boy Advance'),
+          h('p', { class: 'muted' }, 'Tus archivos .gba con sonido, mandos táctiles y guardado propio. Tres ranuras de estado (F4 y F5) y OCR con corrección de palabras.'),
+          h('button', { class: 'btn btn-small', type: 'button', onclick: () => ctx.navigate('emulador') }, 'Abrir GBA'),
         ),
         h(
-          'div',
-          { class: 'panel console-card console-card-snes' },
-          h('h3', null, '🍄 Super Nintendo (SNES)'),
-          h('ul', { class: 'check-list' },
-            h('li', null, 'Tus archivos .sfc / .smc, con sonido y mando en pantalla.'),
-            h('li', null, 'Guardado .sav exportable/importable y ranuras de estado.'),
-            h('li', null, 'Las mismas herramientas de idioma: leer, traducir, explicar, vocabulario y quiz.'),
-            h('li', null, 'Emulador libre EmulatorJS (GPL-3.0, núcleo snes9x).'),
-          ),
+          'article',
+          { class: 'console' },
+          h('span', { class: 'console-icon' }, icon('snes')),
+          h('h3', null, 'Super Nintendo'),
+          h('p', { class: 'muted' }, 'Tus archivos .sfc y .smc con sonido y mando en pantalla, guardado .sav exportable y las mismas herramientas de idioma.'),
           h('div', { class: 'row wrap' },
-            h('button', { class: 'btn btn-primary btn-snes', onclick: () => ctx.navigate('snes') }, 'Abrir emulador de SNES'),
-            h('button', { class: 'btn', onclick: () => ctx.navigate('snesjuego') }, 'Mini juego SNES gratis'),
+            h('button', { class: 'btn btn-small', type: 'button', onclick: () => ctx.navigate('snes') }, 'Abrir SNES'),
+            h('button', { class: 'btn btn-small btn-ghost', type: 'button', onclick: () => ctx.navigate('snesjuego') }, 'Cuento SNES'),
           ),
         ),
         h(
-          'div',
-          { class: 'panel console-card' },
-          h('h3', null, '🏮 Mini juego original de GBA · «El faro de Puerto Alba»'),
-          h('p', { class: 'muted small' }, 'Una historia corta en inglés, japonés, francés o alemán con la que practicar sin necesidad de ROM.'),
-          h('button', { class: 'btn', onclick: () => ctx.navigate('minijuego') }, 'Jugar al faro'),
+          'article',
+          { class: 'console' },
+          h('span', { class: 'console-icon' }, icon('lighthouse')),
+          h('h3', null, 'El faro de Puerto Alba'),
+          h('p', { class: 'muted' }, 'Cuento original de GBA en inglés, japonés, francés o alemán. Una historia corta para practicar sin ROM.'),
+          h('button', { class: 'btn btn-small btn-ghost', type: 'button', onclick: () => ctx.navigate('minijuego') }, 'Jugar al faro'),
+        ),
+        h(
+          'article',
+          { class: 'console' },
+          h('span', { class: 'console-icon' }, icon('tower')),
+          h('h3', null, 'La torre de cristal'),
+          h('p', { class: 'muted' }, 'Cuento original para SNES, con estética de 16 bits, caja de diálogo propia y panel de lección al lado.'),
+          h('button', { class: 'btn btn-small btn-ghost', type: 'button', onclick: () => ctx.navigate('snesjuego') }, 'Jugar a la torre'),
         ),
       ),
-      h('p', { class: 'legal-note' }, '⚖️ Aviso legal: LexiBoy no incluye ni distribuye ROMs, BIOS ni juegos de Nintendo. GBA usa una BIOS libre incluida en gbajs2; SNES usa EmulatorJS cargado desde su CDN oficial. Usa solo tus copias legales.'),
+      h(
+        'p',
+        { class: 'legal-note' },
+        'LexiBoy no incluye ni distribuye ROMs, BIOS ni juegos de Nintendo. GBA usa una BIOS libre incluida en gbajs2; SNES usa EmulatorJS cargado desde su CDN oficial. Usa solo tus copias legales.',
+      ),
     );
   }
 
